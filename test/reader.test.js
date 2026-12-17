@@ -1,6 +1,6 @@
 import test from "node:test"
 import assert from "node:assert/strict"
-import { grade, restore, reviewQueue, schedule, score } from "../reader/logic.js"
+import { caseStatus, dueCases, grade, restore, reviewQueue, schedule, score, submitCase } from "../reader/logic.js"
 import { bounds, ticks } from "../reader/explorer.js"
 
 test("grade a decimal, typed minus, fraction and choice without evaluating input", () => {
@@ -68,4 +68,63 @@ test("all settings share a nondegenerate range and readable axis labels", () => 
   assert.deepEqual(bounds([{series:[{points:[[1,4],[2,10]]}]}]), {x:[1,2],y:[0,10]})
   assert.deepEqual(ticks(2020,2024).map(t => t[1]),[2020,2021,2022,2023,2024])
   assert.deepEqual(ticks(0,3).map(t => t[1]),[0,1,2,3])
+})
+
+test("a quiz retry and old evidence cannot substitute for a new case or its later check", () => {
+  const unit = { id:"1", questions:[{key:"q"}], cases:[
+    {key:"a",target:"share",answer:0.75}, {key:"b"}
+  ] }
+  const course = { id:"c", units:[unit] }
+  const log = { hints:{},drafts:{},answers:{q:[
+    {reply:"1",correct:false,help:true},{reply:"2",correct:true,help:false}
+  ]}, evidence:"older work" }
+  const state = { version:1,course:"c",logs:{"unit-1":log},reviews:{} }
+  assert.deepEqual(restore(course,JSON.stringify(state)),state)
+  assert.equal(score(unit,log).ready,true)
+  assert.equal(score(unit,log).complete,false)
+  const attempt = {reply:"a calculation",value:"3/4"}
+  log.cases = {a:attempt}
+  submitCase(unit.cases[0],attempt,100)
+  assert.equal(score(unit,log).complete,false)
+  assert.throws(() => submitCase(unit.cases[0],attempt,120),/already/)
+  Object.assign(attempt,{correct:true,passedAt:200})
+  assert.equal(score(unit,log).complete,true)
+  const next = 200 + 7*86400000
+  assert.deepEqual(dueCases(course,state,next-1),[])
+  assert.equal(dueCases(course,state,next)[0].unit.id,"1")
+  log.cases.b = {reply:"fresh decision"}
+  submitCase(unit.cases[1],log.cases.b,next)
+  assert.equal(caseStatus(unit, log).revisited,false)
+  Object.assign(log.cases.b,{correct:true,passedAt:next+1})
+  assert.equal(caseStatus(unit, log).revisited,true)
+  assert.deepEqual(dueCases(course,state,Infinity),[])
+  assert.deepEqual(restore(course,JSON.stringify(state)),state)
+  log.cases.b.submittedAt = next-1
+  assert.throws(() => restore(course,JSON.stringify(state)))
+})
+
+test("repairs preserve the original failed answer and start the delay only when verified", () => {
+  const first = {key:"a",target:"cost",answer:17}
+  const u = {id:"x",questions:[{key:"q"}],cases:[first,{key:"b"}]}
+  const c = {id:"c", units:[u]}
+  const a = {value:"12"}
+  const log = {cases:{a},answers:{},hints:{},drafts:{}}
+  const data = {version:1,course:"c",logs:{"unit-x":log},reviews:{}}
+  assert.throws(() => submitCase(first,a,123),/reasoning/)
+  a.reply = "assumed free setup"
+  a.value = "inf"
+  assert.throws(() => submitCase(first,a,123),/fraction/)
+  assert.equal(a.submittedAt,undefined)
+  a.value = "12"
+  submitCase(first,a,123)
+  assert.equal(a.correct,false)
+  assert.equal(caseStatus(u,log).due,null)
+  a.passedAt = 150
+  assert.throws(() => restore(c,JSON.stringify(data)))
+  Object.assign(a,{revision:"recomputed setup",revealed:true})
+  assert.deepEqual(restore(c,JSON.stringify(data)),data)
+  assert.equal(caseStatus(u,log).due,150+7*86400000)
+  assert.equal(a.value,"12")
+  a.value = ""
+  assert.throws(() => restore(c,JSON.stringify(data)))
 })

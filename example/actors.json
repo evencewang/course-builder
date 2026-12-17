@@ -31,5 +31,25 @@
       "When might naming an actor hurt accuracy?",
       "When their identity is unknown and naming them would be guesswork."
     ]
+  ],
+  "cases": [
+    {
+      "prompt": "A library note says “Pickup must be coordinated by Friday.” The organizer confirms borrowers arrange pickup with the desk by Friday, but collection can happen next week. Write the instruction and explain one tempting change that would alter it.",
+      "criteria": [
+        "Address the borrower directly, for example “Arrange pickup with the desk by Friday.” Preserve the contact and deadline.",
+        "Do not turn the deadline for arranging a time into a deadline for collecting the item. The actual collection may happen next week."
+      ],
+      "repair": "Rework “A key needs to be booked by Monday.” Residents contact the caretaker, and collection is Tuesday. Put both actions in the right order.",
+      "check": "One option is “Book your key with the caretaker by Monday. Collect it on Tuesday.” Check that the two days govern different verbs."
+    },
+    {
+      "prompt": "A message to presenters reads “Slides are to be submitted before the event.” An organizer confirms that presenters email files to the host, who uploads them before the event. The organizer has not said when presenters must send them. Write only the confirmed instructions and one question the organizer still needs to answer.",
+      "criteria": [
+        "Identify the separate jobs. For example, “Email your slides to the host. The host will upload them before the event.”",
+        "Ask for the presenter's submission deadline. A host's upload deadline does not specify how much lead time they need."
+      ],
+      "repair": "Draft a two-line note for a rehearsal where musicians reserve seats with the manager, then volunteers label the seats. State who does each job.",
+      "check": "An acceptable version is “Musicians, reserve your seats with the manager. Volunteers will label the reserved seats.” No invented deadline is needed."
+    }
   ]
 }

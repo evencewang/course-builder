@@ -79,6 +79,32 @@ A choice answer matches a choice exactly. Numeric answers accept decimals and fr
 
 Quiz records follow unit ID and a fingerprint of the prompt, choices, answer and tolerance. Scheduling follows unit ID and card front. A change to those fields starts a fresh item. Keep a backup before revising a course. Assign a new unit ID for a replacement assessment that needs fresh evidence.
 
+## Workshops and independent cases
+
+For applied courses add `"workshop": "workshop.md"` to each unit. The reader shows it in its own tab. In the Markdown, teach a hard step with an example, assign an independent construction, show how to test it and ask where it fails. Keep complete solutions to learner tasks out of the instructions. Link from a later lesson or project to the workshop via a relative Markdown path.
+
+In that unit's quiz JSON, add `cases` alongside `questions` and `cards`. Supply exactly two objects. The first appears in Check progress. The second appears in Review seven days after the first passing or repaired solution. For a short course with a fixed earlier follow-up, put a different independent exercise in the guide for that session and keep the later check available. Use a different decision context. Let the learner identify the method. Each object looks like this.
+
+```json
+{
+  "prompt": "A watch gains 2 minutes every hour. After 3 hours it says 10:00. It started correct. Give the actual time and explain your correction.",
+  "target": "Minutes to subtract",
+  "answer": 6,
+  "criteria": [
+    "Three hours at two minutes per hour produce a six-minute lead.",
+    "The watch is fast, so subtract to get 9:54. Adding would move in the wrong direction."
+  ],
+  "repair": "Another watch loses one minute each hour. It started correct and reads 15:00 after four hours. What time is it?",
+  "check": "The watch lags by four minutes. Add them to get 15:04."
+}
+```
+
+Use a short `target` label with a numeric `answer` and optional absolute `tolerance` when objective scoring helps. Omit all three for a nonnumeric performance, as in the [writing example](../example/actors.json). Every case needs at least two concrete criteria that teach how to check a solution. Include the result, reasoning and a constraint or failure mode. The repair is a new independent task, with a separate check hidden until its submission.
+
+These fields are optional for existing courses. Adding cases preserves previous work and adds a completion requirement, so a previously completed unit can reopen. Case progress follows the prompt, target, answer, tolerance and repair. Changing the first case also starts a new later check. Preserve these fields during cosmetic edits. Test a wrong result and a repair as well as a first-time pass.
+
+Describe the limits of evidence. The reader never executes submitted code or listens to a performance. For programming, document how to run local checks on trusted learner files and record the result. For music, give an exact bar or recording to play, what to listen for and how to compare takes. Supply optional audio as separate files with plain filenames and an offline exercise for anyone without them. Local audio links are not rendered.
+
 ## Build and check
 
 Use Node.js 22 or later. Run from the skill root, substituting the actual course directory. Install dependencies once in the framework if absent.

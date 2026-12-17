@@ -126,7 +126,9 @@ fieldset { border: 0; margin: 0; padding: 0; min-width: 0 }
 .choice { display: flex; align-items: flex-start; gap: 12px; border-radius: 8px; border: 1px solid var(--rule); padding: 15px; font-weight: 450; cursor: pointer }
 .choice:has(:checked) { border-color: var(--accent); background: var(--wash) }
 .preserve { white-space: pre-wrap }
-.alert, #error, #status { color: #9b391b; font-weight: 560; margin-top: 12px }
+.alert, #error, #status, #caseError { color: #9b391b; font-weight: 560; margin-top: 12px }
+#case { scroll-margin-top: 18px; border-block: 1px solid var(--rule); margin: 18px 0; padding-bottom: 15px }
+#case h2 { margin-top: 18px }
 dialog { width: min(94%, 580px); padding: 28px; border: 0; border-radius: 16px; color: var(--ink) }
 dialog::backdrop { background: #0d201d69 }
 dialog h2 { margin: 0 0 24px }
@@ -212,7 +214,7 @@ button:disabled { opacity: .45; cursor: default }
   <div id="panelBody"></div>
 </dialog>
 <noscript>Enable JavaScript to open this offline reader. The course folder also contains the source lessons in Markdown.</noscript>
-<script type="application/json" id="course">{"id":"clear-instructions","title":"Writing clear instructions","goal":"Turn an ambiguous notice into instructions someone can follow, then test your revision against the original facts.","pace":"Two 45-minute sessions","guide":"\u003ch2>Your editing desk\u003c/h2>\n\u003cp>Start with the question at the top of each lesson. Write your first draft before you scroll. Each session ends with an unfamiliar case and a quiz. Use \u003cstrong>Check progress\u003c/strong> to record what you changed and why.\u003c/p>\n\u003cp>Allow 30 minutes for the first lesson, 10 for its quiz and 5 for reflection. Next time spend 15 minutes on the second lesson and quiz, 20 on the project and 10 on the test. Revisit both units in Review the following day.\u003c/p>\n\u003cp>For a deeper challenge, ask a reader to act on your notice using a made-up case. Record where they hesitated, revise one line and test a different reader. Keep identifying details out of your study log.\u003c/p>\n","units":[{"id":"actors","title":"Who needs to do what?","section":"Editing for action","opening":"“Badges must be returned by noon.” Who returns the badge, and where? Which details can you safely infer?","lesson":"\u003cp>A clear instruction gives a reader enough information to act. A polished sentence can still send a visitor to the wrong desk.\u003c/p>\n\u003ch2>Separate the facts from your guesses\u003c/h2>\n\u003cp>A museum organizer writes “Collection of headphones will take place following the tour.” The organizer has confirmed that visitors hand them to the guide at the exit.\u003c/p>\n\u003ctable>\n\u003cthead>\n\u003ctr>\n\u003cth>Check\u003c/th>\n\u003cth>Confirmed detail\u003c/th>\n\u003c/tr>\n\u003c/thead>\n\u003ctbody>\n\u003ctr>\n\u003ctd>Who reads this?\u003c/td>\n\u003ctd>Visitors\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>What should they do?\u003c/td>\n\u003ctd>Return the headphones\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>To whom and when?\u003c/td>\n\u003ctd>The guide at the exit, after the tour\u003c/td>\n\u003c/tr>\n\u003c/tbody>\n\u003c/table>\n\u003cp>A sign can now say \u003cstrong>“After the tour, return your headphones to the guide at the exit.”\u003c/strong> The command addresses the visitor directly. If the organizer had never named the guide, we would need to ask before adding that detail.\u003c/p>\n\u003cp>Read the “Write in the active voice” and “Use action verbs” sections in the \u003ca href=\"https://www.archives.gov/federal-register/write/legal-docs/clear-writing.html\" target=\"_blank\" rel=\"noopener noreferrer\">National Archives writing guide\u003c/a>. Find one example where the reader needs a named actor and one where the actor can stay implicit.\u003c/p>\n\u003ch2>Give it a try\u003c/h2>\n\u003col>\n\u003cli>A studio sends “Payment must be received prior to class.” It accepts payment at reception from each participant. Rewrite this as a message to participants. Preserve when the payment is due.\u003c/li>\n\u003cli>A workshop host says “The projector was damaged overnight.” Explain why naming the person who damaged it could make the sentence worse.\u003c/li>\n\u003cli>Take the quiz. For your transfer evidence, rewrite the badge notice above after learning that departing volunteers hand badges to the front desk. Check the deadline.\u003c/li>\n\u003c/ol>\n\u003cp>\u003cstrong>If you get stuck\u003c/strong>, underline the verb, draw an arrow to the person doing it, then circle the detail a first-time visitor would have to guess.\u003c/p>\n","questions":[{"prompt":"A sign addresses departing cyclists. Staff accept keys at the gate. Which line makes the handoff clear?","choices":["Keys are collected at departure.","Return your key to staff at the gate.","Leave your key on the desk."],"answer":"Return your key to staff at the gate.","hint":"Find the only line that names the recipient and the confirmed location.","why":"The command addresses the cyclist and identifies both staff and gate. A desk was never confirmed.","key":"2235c8d4fb71c11b"},{"prompt":"The sender writes “A decision was made to close the room.” You only know it is closed. What could you tell a visitor, and what would you still need to ask?","hint":"Separate what matters now from an unknown detail about reopening.","why":"“The room is closed” gives the confirmed status. Ask the organizer when it will reopen or where visitors should go. Credit a clear status, a useful question and no invented detail.","key":"564b48214979fb15"},{"prompt":"Rewrite “Completion of the form is required before check-in.” Address the guest directly and preserve the timing.","hint":"Start with the verb inside the noun completion.","why":"“Complete the form before check-in.” Accept equivalent wording with a clear action, the form, and the deadline.","key":"f36d34aca9ffa9cd"}],"cards":[{"front":"How can you check whether an instruction names the actor?","back":"Ask who would act after reading it. An imperative can address the reader directly.","key":"0bef0d7e1566793d"},{"front":"When might naming an actor hurt accuracy?","back":"When their identity is unknown and naming them would be guesswork.","key":"e4f472c008463aca"}]},{"id":"conditions","title":"What must survive a rewrite?","section":"Editing for action","opening":"A notice says “Email only if you need a locker.” Would “Email to confirm your place” send the same people to their inboxes?","lesson":"\u003cp>In \u003ca href=\"#main\" data-go=\"0\">the last lesson\u003c/a> you found the person and action. Now test \u003cstrong>who should do nothing\u003c/strong>.\u003c/p>\n\u003ch2>Run two cases\u003c/h2>\n\u003cp>A venue writes “Only guests arriving after 6 pm need to call the desk.” A short draft says “Call the desk on arrival.” Imagine a guest at 5 pm. The first version requires no call. The draft does. What happens at the boundary?\u003c/p>\n\u003csection id=\"explorer\">\u003c/section>\u003cp>Try \u003cstrong>“If you arrive after 6 pm, call the desk. Otherwise, no call is needed.”\u003c/strong> Run the 5 pm case and a 7 pm case again. Then check exactly 6 pm, which is outside “after 6”.\u003c/p>\n\u003cp>Read the first four items of the \u003ca href=\"https://www.archives.gov/open/plain-writing/10-principles.html\" target=\"_blank\" rel=\"noopener noreferrer\">National Archives plain language checklist\u003c/a>. Decide which principle helps a reader find the action fastest.\u003c/p>\n\u003ch2>Practice\u003c/h2>\n\u003cp>An art club says “It is requested that in the event of borrowing a brush, members wash it before departure.” Write a sign and test it against members with and without a borrowed brush. Use this as evidence of transfer.\u003c/p>\n\u003cp>If both people do the same thing, draw a two-row table. Put one kind of reader in each row and write the action each owes. Use the table to repair your draft.\u003c/p>\n","visual":{"title":"Count who has to call","prompt":"Three guests arrive at 5, 6 and 7 pm. The first has arrived. How many unnecessary calls will there be when the second arrives? What about the third?","control":"Guests counted","hint":"Draw one mark per phone call. Exactly 6 pm is still on time.","frames":[{"label":"5 pm","bars":[["Only after 6",0],["Everyone",1]],"reading":"One early arrival, one unnecessary call.","reason":"The new wording changes the action for the very first guest."},{"label":"5 and 6 pm","bars":[["Only after 6",0],["Everyone",2]],"reading":"Two arrivals, two unnecessary calls.","reason":"Exactly 6 pm still falls outside the original condition."},{"label":"5, 6 and 7 pm","bars":[["Only after 6",1],["Everyone",3]],"reading":"Three arrivals, two unnecessary calls.","reason":"The 7 pm guest calls either way. The extra work comes entirely from earlier arrivals."}]},"questions":[{"prompt":"A room closes to new arrivals after 4 pm. Of 3:30, 4:00, 4:01 and 4:30 pm, how many arrivals are too late?","answer":2,"hint":"Test the boundary separately.","why":"Exactly 4 pm is allowed. Only 4:01 and 4:30 are after the cutoff.","key":"07b81be698457374"},{"prompt":"“Only guests who need a chair should register.” Which edit preserves who registers?","choices":["Register to attend.","Register if you want a chair or a table.","If you need a chair, register. Otherwise skip registration."],"answer":"If you need a chair, register. Otherwise skip registration.","hint":"Invent one guest who will stand.","why":"The other versions change the set of people who register.","key":"db21a3a5dc169de3"},{"prompt":"Give two cases that expose the error in changing “Before Friday” to “By the end of Friday”.","hint":"Use one time both versions allow and one on the disputed day.","why":"Thursday noon qualifies for both. Friday noon qualifies only for the revision. Credit two cases with the comparison, including a case that exposes the change.","key":"cf42f4833f73c1a7"}],"cards":[{"front":"How can you test an instruction with an exception?","back":"Try a reader on each side of the condition, then test the boundary.","key":"c786b08007bc71d9"},{"front":"What can a shorter notice accidentally change?","back":"Who acts, what they do, the deadline or an exception.","key":"8bf8cf333ee23a24"}],"project":"\u003ch1>Project · The tool library\u003c/h1>\n\u003cp>Turn this desk memo into a sign of 35 words or fewer.\u003c/p>\n\u003cblockquote>\n\u003cp>All tools go to the side counter by 5 pm. If the tool is damaged, the borrower must also tell a staff member. The drop box is for books only.\u003c/p>\n\u003c/blockquote>\n\u003cp>Spend 10 minutes drafting, 5 testing an undamaged drill and a damaged saw, and 5 revising. Save both drafts and a note about one change.\u003c/p>\n\u003cp>Give one point each for the correct return location, deadline, conditional damage report and book-only restriction. Aim for 4/4 within the word limit. If you lose a point, use that case to revise and retest. Record your final sign and evidence below.\u003c/p>\n","exam":"\u003ch1>Test · Directions at a festival\u003c/h1>\n\u003cp>Work alone for six minutes. A host confirms that all performers collect a pass at the green tent before rehearsal. Only those carrying equipment must also sign the equipment log.\u003c/p>\n\u003col>\n\u003cli>Draft a two-sentence notice to performers.\u003c/li>\n\u003cli>Predict the actions of a singer with no equipment and a drummer carrying a drum.\u003c/li>\n\u003cli>A volunteer wants to add “by noon”. Explain what you would do with this suggestion.\u003c/li>\n\u003c/ol>\n\u003cp>Use four minutes after submission to compare and revise.\u003c/p>\n","key":"\u003ch2>Marking guide\u003c/h2>\n\u003cp>One possible notice is “Before rehearsal, collect your pass at the green tent. If you brought equipment, also sign the equipment log.”\u003c/p>\n\u003cul>\n\u003cli>Two points for the shared instruction including who, action, place and time. Give one if a single element is missing.\u003c/li>\n\u003cli>One point for limiting the log to those with equipment.\u003c/li>\n\u003cli>One point for testing both cases. Both get passes. Only the drummer signs the log.\u003c/li>\n\u003cli>One point for deferring the noon deadline until confirmed.\u003c/li>\n\u003c/ul>\n\u003cp>Aim for 4/5 with no false deadline or condition. If needed, rewrite for a new festival where only visiting performers sign the log, then check a local and a visitor.\u003c/p>\n"}]}</script>
+<script type="application/json" id="course">{"id":"clear-instructions","title":"Writing clear instructions","goal":"Turn an ambiguous notice into instructions someone can follow, then test your revision against the original facts.","pace":"Two hours including later practice","guide":"\u003ch2>Your editing desk\u003c/h2>\n\u003cp>Start with the question at the top of each lesson. Write your first draft before you scroll. Each session ends with an unfamiliar case and a quiz. Use \u003cstrong>Check progress\u003c/strong> to record what you changed and why.\u003c/p>\n\u003cp>Use 20 minutes for the first lesson, 10 for the quiz, 20 for its workshop and 5 for the independent case. Next time spend 10 minutes on the second lesson and quiz, 10 on its workshop, 20 on the project, 10 on the test and 5 on its independent case. Leave 5 minutes per unit for a different case in Review seven days after your first successful attempt. That adds up to two hours.\u003c/p>\n\u003cp>For a deeper challenge, ask a reader to act on your notice using a made-up case. Record where they hesitated, revise one line and test a different reader. Keep identifying details out of your study log.\u003c/p>\n","units":[{"id":"actors","title":"Who needs to do what?","section":"Editing for action","opening":"“Badges must be returned by noon.” Who returns the badge, and where? Which details can you safely infer?","lesson":"\u003cp>A clear instruction gives a reader enough information to act. A polished sentence can still send a visitor to the wrong desk.\u003c/p>\n\u003ch2>Separate the facts from your guesses\u003c/h2>\n\u003cp>A museum organizer writes “Collection of headphones will take place following the tour.” The organizer has confirmed that visitors hand them to the guide at the exit.\u003c/p>\n\u003ctable>\n\u003cthead>\n\u003ctr>\n\u003cth>Check\u003c/th>\n\u003cth>Confirmed detail\u003c/th>\n\u003c/tr>\n\u003c/thead>\n\u003ctbody>\n\u003ctr>\n\u003ctd>Who reads this?\u003c/td>\n\u003ctd>Visitors\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>What should they do?\u003c/td>\n\u003ctd>Return the headphones\u003c/td>\n\u003c/tr>\n\u003ctr>\n\u003ctd>To whom and when?\u003c/td>\n\u003ctd>The guide at the exit, after the tour\u003c/td>\n\u003c/tr>\n\u003c/tbody>\n\u003c/table>\n\u003cp>A sign can now say \u003cstrong>“After the tour, return your headphones to the guide at the exit.”\u003c/strong> The command addresses the visitor directly. If the organizer had never named the guide, we would need to ask before adding that detail.\u003c/p>\n\u003cp>Read the “Write in the active voice” and “Use action verbs” sections in the \u003ca href=\"https://www.archives.gov/federal-register/write/legal-docs/clear-writing.html\" target=\"_blank\" rel=\"noopener noreferrer\">National Archives writing guide\u003c/a>. Find one example where the reader needs a named actor and one where the actor can stay implicit.\u003c/p>\n\u003ch2>Give it a try\u003c/h2>\n\u003col>\n\u003cli>A studio sends “Payment must be received prior to class.” It accepts payment at reception from each participant. Rewrite this as a message to participants. Preserve when the payment is due.\u003c/li>\n\u003cli>A workshop host says “The projector was damaged overnight.” Explain why naming the person who damaged it could make the sentence worse.\u003c/li>\n\u003cli>Take the quiz. For your transfer evidence, rewrite the badge notice above after learning that departing volunteers hand badges to the front desk. Check the deadline.\u003c/li>\n\u003c/ol>\n\u003cp>\u003cstrong>If you get stuck\u003c/strong>, underline the verb, draw an arrow to the person doing it, then circle the detail a first-time visitor would have to guess.\u003c/p>\n","questions":[{"prompt":"A sign addresses departing cyclists. Staff accept keys at the gate. Which line makes the handoff clear?","choices":["Keys are collected at departure.","Return your key to staff at the gate.","Leave your key on the desk."],"answer":"Return your key to staff at the gate.","hint":"Find the only line that names the recipient and the confirmed location.","why":"The command addresses the cyclist and identifies both staff and gate. A desk was never confirmed.","key":"2235c8d4fb71c11b"},{"prompt":"The sender writes “A decision was made to close the room.” You only know it is closed. What could you tell a visitor, and what would you still need to ask?","hint":"Separate what matters now from an unknown detail about reopening.","why":"“The room is closed” gives the confirmed status. Ask the organizer when it will reopen or where visitors should go. Credit a clear status, a useful question and no invented detail.","key":"564b48214979fb15"},{"prompt":"Rewrite “Completion of the form is required before check-in.” Address the guest directly and preserve the timing.","hint":"Start with the verb inside the noun completion.","why":"“Complete the form before check-in.” Accept equivalent wording with a clear action, the form, and the deadline.","key":"f36d34aca9ffa9cd"}],"cases":[{"prompt":"A library note says “Pickup must be coordinated by Friday.” The organizer confirms borrowers arrange pickup with the desk by Friday, but collection can happen next week. Write the instruction and explain one tempting change that would alter it.","criteria":["Address the borrower directly, for example “Arrange pickup with the desk by Friday.” Preserve the contact and deadline.","Do not turn the deadline for arranging a time into a deadline for collecting the item. The actual collection may happen next week."],"repair":"Rework “A key needs to be booked by Monday.” Residents contact the caretaker, and collection is Tuesday. Put both actions in the right order.","check":"One option is “Book your key with the caretaker by Monday. Collect it on Tuesday.” Check that the two days govern different verbs.","key":"44343b5a78f9ec2d"},{"prompt":"A message to presenters reads “Slides are to be submitted before the event.” An organizer confirms that presenters email files to the host, who uploads them before the event. The organizer has not said when presenters must send them. Write only the confirmed instructions and one question the organizer still needs to answer.","criteria":["Identify the separate jobs. For example, “Email your slides to the host. The host will upload them before the event.”","Ask for the presenter's submission deadline. A host's upload deadline does not specify how much lead time they need."],"repair":"Draft a two-line note for a rehearsal where musicians reserve seats with the manager, then volunteers label the seats. State who does each job.","check":"An acceptable version is “Musicians, reserve your seats with the manager. Volunteers will label the reserved seats.” No invented deadline is needed.","key":"7046effd0bb9fd29"}],"cards":[{"front":"How can you check whether an instruction names the actor?","back":"Ask who would act after reading it. An imperative can address the reader directly.","key":"0bef0d7e1566793d"},{"front":"When might naming an actor hurt accuracy?","back":"When their identity is unknown and naming them would be guesswork.","key":"e4f472c008463aca"}],"workshop":"\u003ch1>Workshop · A handoff that a visitor can follow\u003c/h1>\n\u003cp>\u003cstrong>20 minutes.\u003c/strong> A notice says “Collection is due at closing.” The organizer confirms that guests \u003cstrong>return\u003c/strong> headsets and the librarian \u003cstrong>collects\u003c/strong> them at the west desk. A visitor needs “Return your headset to the librarian at the west desk by closing.” The librarian needs a different verb.\u003c/p>\n\u003cp>Spend five minutes rewriting the message from the librarian’s point of view. Underline the action. Then remove the location. Could a new hire now carry out the task?\u003c/p>\n\u003cblockquote>\n\u003cp>\u003cstrong>Hint.\u003c/strong> An action can involve two people. Check which one will read the sign before choosing the verb.\u003c/p>\n\u003c/blockquote>\n\u003cp>\u003cstrong>Ten minutes.\u003c/strong> Start with a blank page. A guide lends a sketchbook to each visitor. At 4 pm, each visitor takes the book to the studio desk. An assistant checks its number and marks the return log. Write one note for visitors and one for assistants. Deliberately give one action to the wrong person in a copy. Read both copies as a first-time visitor and identify where the outcome changes.\u003c/p>\n\u003cp>\u003cstrong>Five minutes.\u003c/strong> Save the two corrected notes, the mistaken version and a sentence explaining the consequence. Read each instruction once without the brief. Can the reader name the action, time, place and their responsibility without inventing facts? Bring this test to the final project.\u003c/p>\n"},{"id":"conditions","title":"What must survive a rewrite?","section":"Editing for action","opening":"A notice says “Email only if you need a locker.” Would “Email to confirm your place” send the same people to their inboxes?","lesson":"\u003cp>In \u003ca href=\"#main\" data-go=\"0\">the last lesson\u003c/a> you found the person and action. Now test \u003cstrong>who should do nothing\u003c/strong>.\u003c/p>\n\u003ch2>Run two cases\u003c/h2>\n\u003cp>A venue writes “Only guests arriving after 6 pm need to call the desk.” A short draft says “Call the desk on arrival.” Imagine a guest at 5 pm. The first version requires no call. The draft does. What happens at the boundary?\u003c/p>\n\u003csection id=\"explorer\">\u003c/section>\u003cp>Try \u003cstrong>“If you arrive after 6 pm, call the desk. Otherwise, no call is needed.”\u003c/strong> Run the 5 pm case and a 7 pm case again. Then check exactly 6 pm, which is outside “after 6”.\u003c/p>\n\u003cp>Read the first four items of the \u003ca href=\"https://www.archives.gov/open/plain-writing/10-principles.html\" target=\"_blank\" rel=\"noopener noreferrer\">National Archives plain language checklist\u003c/a>. Decide which principle helps a reader find the action fastest.\u003c/p>\n\u003ch2>Practice\u003c/h2>\n\u003cp>An art club says “It is requested that in the event of borrowing a brush, members wash it before departure.” Write a sign and test it against members with and without a borrowed brush. Use this as evidence of transfer.\u003c/p>\n\u003cp>If both people do the same thing, draw a two-row table. Put one kind of reader in each row and write the action each owes. Use the table to repair your draft.\u003c/p>\n","visual":{"title":"Count who has to call","prompt":"Three guests arrive at 5, 6 and 7 pm. The first has arrived. How many unnecessary calls will there be when the second arrives? What about the third?","control":"Guests counted","hint":"Draw one mark per phone call. Exactly 6 pm is still on time.","frames":[{"label":"5 pm","bars":[["Only after 6",0],["Everyone",1]],"reading":"One early arrival, one unnecessary call.","reason":"The new wording changes the action for the very first guest."},{"label":"5 and 6 pm","bars":[["Only after 6",0],["Everyone",2]],"reading":"Two arrivals, two unnecessary calls.","reason":"Exactly 6 pm still falls outside the original condition."},{"label":"5, 6 and 7 pm","bars":[["Only after 6",1],["Everyone",3]],"reading":"Three arrivals, two unnecessary calls.","reason":"The 7 pm guest calls either way. The extra work comes entirely from earlier arrivals."}]},"questions":[{"prompt":"A room closes to new arrivals after 4 pm. Of 3:30, 4:00, 4:01 and 4:30 pm, how many arrivals are too late?","answer":2,"hint":"Test the boundary separately.","why":"Exactly 4 pm is allowed. Only 4:01 and 4:30 are after the cutoff.","key":"07b81be698457374"},{"prompt":"“Only guests who need a chair should register.” Which edit preserves who registers?","choices":["Register to attend.","Register if you want a chair or a table.","If you need a chair, register. Otherwise skip registration."],"answer":"If you need a chair, register. Otherwise skip registration.","hint":"Invent one guest who will stand.","why":"The other versions change the set of people who register.","key":"db21a3a5dc169de3"},{"prompt":"Give two cases that expose the error in changing “Before Friday” to “By the end of Friday”.","hint":"Use one time both versions allow and one on the disputed day.","why":"Thursday noon qualifies for both. Friday noon qualifies only for the revision. Credit two cases with the comparison, including a case that exposes the change.","key":"cf42f4833f73c1a7"}],"cases":[{"prompt":"A bike shop sign says “If you are bringing a guest, arrive before 9 am. Everyone else should arrive at 9 am.” A proposed edit says “Everyone should arrive by 9 am.” Test a guest arriving at 9 and a solo rider arriving at 8:30, then offer a concise replacement.","criteria":["The revised wording permits both arrivals. The original asks the person bringing a guest to arrive earlier and the solo rider to arrive at 9.","Preserve both classes and the strict boundary, for example “Bringing a guest? Arrive before 9 am. Riding alone? Arrive at 9 am.”"],"repair":"Write a notice based on “Staff may enter from 8. Visitors enter after 8.” Test exactly 8.","check":"At 8, staff may enter but visitors must wait. A revision losing that distinction changes access.","key":"881491efd8caee99"},{"prompt":"A museum charges a workshop fee for everyone except members who registered in advance. A draft says “Members attend free.” Write a replacement, then test a walk-in member and a nonmember with a reservation.","criteria":["A correct draft preserves both requirements, for example “Pay the workshop fee unless you’re a member who registered in advance.”","Both specified visitors pay. An advance reservation alone is insufficient, and membership alone is insufficient."],"repair":"Now the museum changes the rule. Either membership or advance registration qualifies. Rewrite and test the same two visitors.","check":"Both now qualify. One safe version is “The workshop is free if you are a member or registered in advance. Everyone else pays the workshop fee.”","key":"4cb9208a1c371d03"}],"cards":[{"front":"How can you test an instruction with an exception?","back":"Try a reader on each side of the condition, then test the boundary.","key":"c786b08007bc71d9"},{"front":"What can a shorter notice accidentally change?","back":"Who acts, what they do, the deadline or an exception.","key":"8bf8cf333ee23a24"}],"workshop":"\u003ch1>Workshop · Catch a tiny edit with a big effect\u003c/h1>\n\u003cp>\u003cstrong>10 minutes.\u003c/strong> Reuse the reader-and-action test from \u003ca href=\"#main\" data-go=\"0\" data-tab=\"workshop\">your first workshop\u003c/a>. This time add a condition. Suppose a cafeteria offers a drink to anyone with a mug \u003cstrong>and\u003c/strong> a ticket. Changing “and” to “or” wrongly includes a mug holder without a ticket.\u003c/p>\n\u003cp>\u003cstrong>Build, 5 minutes.\u003c/strong> A studio lends brushes free to members who bring a deposit. Everyone else pays a rental fee. Write the sign from a blank page. Make a four-row table by crossing membership with having a deposit. In each row, record whether the person owes the fee.\u003c/p>\n\u003cblockquote>\n\u003cp>\u003cstrong>Hint.\u003c/strong> Start with someone who has exactly one of the two qualifications. Then try the other single qualification.\u003c/p>\n\u003c/blockquote>\n\u003cp>\u003cstrong>Break and repair, 5 minutes.\u003c/strong> Cross out one condition, locate the newly misdirected reader and restore the rule. Keep the final sign, your table and the smallest counterexample to your broken draft. Only the member with a deposit qualifies for free rental. Use a similar table to challenge your project sign.\u003c/p>\n","project":"\u003ch1>Project · The tool library\u003c/h1>\n\u003cp>Turn this desk memo into a sign of 35 words or fewer.\u003c/p>\n\u003cblockquote>\n\u003cp>All tools go to the side counter by 5 pm. If the tool is damaged, the borrower must also tell a staff member. The drop box is for books only.\u003c/p>\n\u003c/blockquote>\n\u003cp>Spend 10 minutes drafting, 5 testing an undamaged drill and a damaged saw, and 5 revising. Save both drafts and a note about one change.\u003c/p>\n\u003cp>Give one point each for the correct return location, deadline, conditional damage report and book-only restriction. Aim for 4/4 within the word limit. If you lose a point, use that case to revise and retest. Record your final sign and evidence below.\u003c/p>\n","exam":"\u003ch1>Test · Directions at a festival\u003c/h1>\n\u003cp>Work alone for six minutes. A host confirms that all performers collect a pass at the green tent before rehearsal. Only those carrying equipment must also sign the equipment log.\u003c/p>\n\u003col>\n\u003cli>Draft a two-sentence notice to performers.\u003c/li>\n\u003cli>Predict the actions of a singer with no equipment and a drummer carrying a drum.\u003c/li>\n\u003cli>A volunteer wants to add “by noon”. Explain what you would do with this suggestion.\u003c/li>\n\u003c/ol>\n\u003cp>Use four minutes after submission to compare and revise.\u003c/p>\n","key":"\u003ch2>Marking guide\u003c/h2>\n\u003cp>One possible notice is “Before rehearsal, collect your pass at the green tent. If you brought equipment, also sign the equipment log.”\u003c/p>\n\u003cul>\n\u003cli>Two points for the shared instruction including who, action, place and time. Give one if a single element is missing.\u003c/li>\n\u003cli>One point for limiting the log to those with equipment.\u003c/li>\n\u003cli>One point for testing both cases. Both get passes. Only the drummer signs the log.\u003c/li>\n\u003cli>One point for deferring the noon deadline until confirmed.\u003c/li>\n\u003c/ul>\n\u003cp>Aim for 4/5 with no false deadline or condition. If needed, rewrite for a new festival where only visiting performers sign the log, then check a local and a visitor.\u003c/p>\n"}]}</script>
 <script type="module">
 export function grade(question, reply) {
   const s = reply.trim()
@@ -229,6 +231,30 @@ export function grade(question, reply) {
   return Math.abs(value - question.answer) <= (question.tolerance ?? 0) + rounding
 }
 
+export function caseStatus(unit, log) {
+  if (!unit.cases) return {}
+  const [first, later] = unit.cases.map(c => log.cases?.[c.key])
+  const due = first?.passedAt ? first.passedAt + 7 * 86400000 : null
+  const revisited = Boolean(due && later?.submittedAt >= due && later.passedAt)
+  return { first, later, due, revisited }
+}
+
+export function dueCases(course, state, now) {
+  const due = []
+  for (const u of course.units) {
+    const { due: date, revisited } = caseStatus(u, state.logs["unit-" + u.id] ?? {})
+    if (date && date <= now && !revisited) due.push({ unit:u, due:date })
+  }
+  return due.sort((a,b) => a.due - b.due)
+}
+
+export function submitCase(problem, attempt, now) {
+  if (attempt.submittedAt) throw new Error("This attempt has already been submitted.")
+  if (!attempt.reply?.trim()) throw new Error("Write down your reasoning first.")
+  if (problem.target && !grade(problem, attempt.value ?? "")) attempt.correct = false
+  attempt.submittedAt = now
+}
+
 export function score(unit, log) {
   const attempts = unit.questions.map(q => log.answers?.[q.key] ?? [])
   const solo = a => a?.correct === true && !a.help
@@ -239,7 +265,8 @@ export function score(unit, log) {
   const total = last.length
   const required = Math.ceil(0.8 * total)
   const ready = marked === total && independent >= required
-  const complete = Boolean(ready && log.evidence?.trim() && (!unit.project || log.project?.trim())
+  const applied = !unit.cases || caseStatus(unit, log).first?.passedAt
+  const complete = Boolean(ready && applied && log.evidence?.trim() && (!unit.project || log.project?.trim())
     && (!unit.exam || (log.submitted && log.checked)))
   return { first, independent, marked, total, required, ready, complete }
 }
@@ -290,6 +317,33 @@ export function restore(course, raw) {
     }
     check(Object.values(log.drafts).every(s => typeof s === "string"))
     check(Object.values(log.hints).every(v => typeof v === "boolean"))
+    if (log.cases !== undefined) {
+      check(object(log.cases))
+      for (const a of Object.values(log.cases)) {
+        check(object(a))
+        for (const field of ["reply","value","revision","followup"]) {
+          check(a[field] === undefined || typeof a[field] === "string")
+        }
+        for (const field of ["submittedAt","passedAt"]) {
+          check(a[field] === undefined || (Number.isSafeInteger(a[field]) && a[field] > 0 && a[field] < 8640000000000000))
+        }
+        check(a.submittedAt === undefined || a.reply?.trim())
+        check(a.correct === undefined || (a.submittedAt && typeof a.correct === "boolean"))
+        check(a.revealed === undefined || (a.correct === false && a.revealed === true && a.revision?.trim()))
+        check(a.passedAt === undefined || (a.passedAt >= a.submittedAt && (a.correct === true || a.revealed)))
+      }
+    }
+  }
+  for (const unit of course.units ?? []) {
+    const log = data.logs["unit-" + unit.id] ?? {}
+    const { later, due } = caseStatus(unit, log)
+    if (later?.submittedAt) check(due && later.submittedAt >= due)
+    for (const c of unit.cases ?? []) {
+      const a = log.cases?.[c.key]
+      if (a?.submittedAt && c.target) {
+        check(typeof a.value === "string" && (grade(c, a.value) || a.correct === false))
+      }
+    }
   }
   for (const review of Object.values(data.reviews)) {
     check(object(review) && Number.isInteger(review.level) && review.level >= -1 && review.level <= 4
@@ -405,6 +459,98 @@ function mountExplorer(visual) {
   draw()
 }
 
+let activeCase
+
+function caseRecord(problem, attempt) {
+  return `<details><summary>My submitted work and the marking guide</summary>
+    <p>${esc(problem.prompt)}</p>
+    ${problem.target ? `<p>${esc(problem.target)} · ${esc(attempt.value)} (reference ${problem.answer})</p>` : ""}
+    <p class="preserve">${esc(attempt.reply)}</p>
+    <ul>${problem.criteria.map(c => `<li>${esc(c)}</li>`).join("")}</ul>
+    ${attempt.revealed ? `<p>${esc(problem.repair)}</p><p class="preserve">${esc(attempt.revision)}</p>
+      <p>${esc(problem.check)}</p><p class="preserve">${esc(attempt.followup)}</p>` : ""}
+    </details>`
+}
+
+function caseActivity(u, later) {
+  const problem = u.cases[later ? 1 : 0]
+  const records = unitLog(u).cases ??= {}
+  const a = records[problem.key] ??= {}
+  activeCase = { problem, a }
+  const title = later ? "Choose a method" : "Independent case"
+  const instruction = "Close your notes and work without hints. Show how you decided and how you checked."
+  const input = (key, label) => `<label for="case-${key}">${label}</label>
+    <textarea rows="5" id="case-${key}" data-case="${key}">${esc(a[key])}</textarea>`
+  let body
+  if (!a.submittedAt) {
+    body = `<p>${instruction}</p><p><strong>${esc(problem.prompt)}</strong></p>
+      <form id="caseForm">
+      ${problem.target ? `<label for="case-value">${esc(problem.target)} (number or fraction${problem.tolerance ? " ±" + problem.tolerance : ""})</label>
+        <input type="text" id="case-value" data-case="value" autocomplete="off" value="${esc(a.value)}">` : ""}
+      ${input("reply", "My reasoning and decision")}
+      <button class="primary">Submit and compare</button></form>`
+  } else {
+    const wrong = problem.target && !grade(problem, a.value)
+    body = `<p>${esc(problem.prompt)}</p>
+      ${problem.target ? `<p><strong>${wrong ? "Check the calculation" : "Number correct"}</strong> · Your answer ${esc(a.value)} · Reference ${problem.answer}</p>` : ""}
+      <p class="preserve">${esc(a.reply)}</p>
+      <h3>Did your first attempt cover each point?</h3>
+      <ul>${problem.criteria.map(c => `<li>${esc(c)}</li>`).join("")}</ul>`
+    if (a.correct === undefined) {
+      body += `<div class="actions"><button data-mark-case="miss">Missed a step or used help</button>
+        <button class="primary" data-mark-case="pass">Met all criteria unaided</button></div>`
+    } else if (!a.revealed) {
+      body += `<h3>Try a changed case</h3><p>${esc(problem.repair)}</p>
+        ${input("revision", "My new solution")}<button id="repair" class="primary">Check this solution</button>`
+    } else {
+      body += `<h3>${esc(problem.repair)}</h3><p class="preserve">${esc(a.revision)}</p>
+        <p>${esc(problem.check)}</p>
+        <p>If you missed this too, leave it open. Return after practice and use a new example that someone else or your own test can check.</p>
+        ${input("followup", "Further independent work, if needed")}
+        <button class="primary" data-mark-case="repaired">I verified a fresh solution unaided</button>`
+    }
+  }
+  return `<section id="case" tabindex="-1"><h2>${title}</h2>${body}<p id="caseError" role="alert"></p></section>`
+}
+
+function progressCases() {
+  const { first, later, due, revisited } = caseStatus(unit, log)
+  if (!due) return caseActivity(unit, false)
+  return `<h2>Independent case · ${first.correct ? "met on first attempt" : "repaired"}</h2>
+    ${caseRecord(unit.cases[0], first)}
+    ${revisited ? `<h3>Later case · ${later.correct ? "met on first attempt" : "repaired"}</h3>
+      ${caseRecord(unit.cases[1], later)}`
+    : `<p>${Date.now() >= due ? "A fresh problem is ready in Review." :
+      "A fresh problem will appear in Review on " + esc(new Date(due).toLocaleString()) + ". Continue studying while you wait."}</p>`}`
+}
+
+function updateCase(action) {
+  const { problem, a } = activeCase
+  try {
+    if (action === "submit") submitCase(problem, a, Date.now())
+    if (action === "miss") a.correct = false
+    if (action === "repair") {
+      if (!a.revision?.trim()) throw new Error("Write your new solution before checking it.")
+      a.revealed = true
+    }
+    if (action === "pass" || action === "repaired") {
+      a.correct = action === "pass"
+      a.passedAt = Date.now()
+    }
+  } catch (error) {
+    $("caseError").textContent = error.message
+    return
+  }
+  const leavingReview = view === "review" && a.passedAt
+  show(view, false)
+  if (leavingReview) {
+    $("main").insertAdjacentHTML("afterbegin", `<p class="opening" role="status">Later case recorded${a.correct ? " on the first attempt" : " after repair"}.</p>`)
+  }
+  const focus = $("case") ?? $("main")
+  focus.focus({ preventScroll: true })
+  focus.scrollIntoView({ block: "start" })
+}
+
 const $ = id => document.getElementById(id)
 const esc = s => String(s ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;")
   .replaceAll(">", "&gt;").replaceAll('"', "&quot;")
@@ -413,6 +559,7 @@ const units = course.units
 const storageKey = "course-builder.1." + course.id
 let state = { version: 1, course: course.id, logs: {}, reviews: {} }
 let blocked = false
+let cardsOnly = false
 let unit, log, view, questionIndex
 $("title").textContent = course.title
 $("pace").textContent = course.pace
@@ -441,10 +588,11 @@ function unitLog(u) {
 }
 function nav() {
   let section
-  let count = 0
+  let count = 0, revisited = 0
   const links = units.map((u, i) => {
     const done = score(u, unitLog(u)).complete
     if (done) count++
+    if (caseStatus(u, unitLog(u)).revisited) revisited++
     const heading = u.section === section ? "" : `<h3>${esc(u.section)}</h3>`
     section = u.section
     const current = u === unit && !["guide", "review"].includes(view)
@@ -453,14 +601,17 @@ function nav() {
       ${esc(u.title)}</button>`
   })
   $("meter").innerHTML = `<progress aria-label="Units completed" value="${count}" max="${units.length}"></progress>
-    <span>${count} of ${units.length} complete</span>`
+    <span>${count} of ${units.length} complete</span>
+    ${units.some(u => u.cases) ? `<div>${revisited} of ${units.filter(u => u.cases).length} later cases checked</div>` : ""}`
   $("contents").innerHTML = `<button data-tab="guide" ${view === "guide" ? 'aria-current="page"' : ""}>Course guide</button>` + links.join("")
-  $("review").textContent = "Review · " + reviewQueue(course, state, Date.now()).length
+  const now = Date.now()
+  $("review").textContent = "Review · " + (reviewQueue(course, state, now).length + dueCases(course, state, now).length)
   $("location").textContent = view === "guide" ? course.title : view === "review" ? "Spaced review" : unit.section
   document.title = (view === "guide" ? "Guide" : view === "review" ? "Review" : unit.title) + " | " + course.title
 }
 function tabs() {
   const options = [["lesson", "Lesson"], ["quiz", "Quiz"]]
+  if (unit.workshop) options.push(["workshop", "Workshop"])
   if (unit.project) options.push(["project", "Project"])
   if (unit.exam) options.push(["exam", "Test"])
   options.push(["finish", "Check progress"])
@@ -481,7 +632,12 @@ function lesson() {
     <button id="coach" class="text">Prepare a tutor prompt</button></section>
     ${unit.lab ? `<details id="lab" class="lab"><summary>Interactive lab</summary><p>Run in your course folder. Predict before changing any controls.</p><pre><code>${esc(unit.lab)}</code></pre></details>` : ""}
     <article>${unit.lesson}</article>
-    <div class="actions">${next("quiz", "Take the quiz")}</div>`
+    <div class="actions">${next("quiz", "Take the quiz")}${unit.workshop ? '<button data-tab="workshop">Open workshop</button>' : ""}</div>`
+}
+function evidence() {
+  return unit.workshop
+    ? field("evidence", "Workshop evidence", "Name your artifact. Give one test input, prediction and actual result. What broke, and how did you fix or explain it?")
+    : field("evidence", "Evidence of transfer", "What changed in the new case? Include a calculation, artifact or explanation you produced unaided.")
 }
 function quiz() {
   const q = unit.questions[questionIndex]
@@ -498,8 +654,9 @@ function quiz() {
   let body
   if (item) {
     const verdict = item.correct === null ? "Compare your reasoning" : item.correct ? "Correct" : "Revisit this step"
-    const advance = questionIndex === total - 1 ? next("finish", "Check progress")
-      : `<button data-question="${questionIndex + 1}" class="primary">Next question →</button>`
+    const advance = questionIndex < total - 1
+      ? `<button data-question="${questionIndex + 1}" class="primary">Next question →</button>`
+      : unit.workshop && !log.evidence?.trim() ? next("workshop", "Open workshop") : next("finish", "Check progress")
     body = `<div class="answer"><h3>Your attempt${item.help ? " · with help" : ""}</h3>
       <p class="preserve">${esc(item.reply)}</p></div>
       <section class="opening" aria-live="polite"><h2>${verdict}</h2>
@@ -557,7 +714,9 @@ function finish() {
     ${ready ? "" : `<p><button data-question="${Math.max(target, 0)}">Return to the quiz</button></p>`}
     ${unit.project && !log.project?.trim() ? next("project", "Record your project") : ""}
     ${unit.exam && !log.checked ? next("exam", "Complete the test") : ""}
-    ${field("evidence", "Evidence of transfer", "What changed in the new case? Include a calculation, artifact or explanation you produced unaided.")}
+    ${unit.workshop && !log.evidence?.trim() ? next("workshop", "Build and test your work") : ""}
+    ${evidence()}
+    ${unit.cases ? progressCases() : ""}
     <label for="barrier">Where would extra practice help?</label>
     <select id="barrier" data-field="barrier">
       <option value="">Still figuring it out</option>
@@ -567,16 +726,23 @@ function finish() {
     <p id="support" class="muted" aria-live="polite">${esc(support[log.barrier] ?? "Your selection will tailor the next practice prompt.")}</p>
     <div class="actions"><button id="record">Save and check</button><button id="coach">Request a fresh problem</button></div>
     ${complete && i + 1 < units.length ? `<button data-go="${i + 1}" class="primary">Next · ${esc(units[i + 1].title)} →</button>` : ""}
-    ${complete && units.every(u => score(u, unitLog(u)).complete) ? '<p>All units complete. Export your progress and revisit the hardest case next week.</p>' : ""}`
+    ${complete && units.every(u => score(u, unitLog(u)).complete) ? '<p>All units complete. Export your progress and check Review for any remaining cases.</p>' : ""}`
 }
 
 function review() {
-  const queue = reviewQueue(course, state, Date.now())
+  const now = Date.now()
+  const due = dueCases(course, state, now)
+  if (!cardsOnly && due.length) {
+    return `<h1>Independent review</h1><p class="muted">${due.length} due · Work from the clues in the problem.</p>
+      ${caseActivity(due[0].unit, true)}<button id="cardsOnly">Review cards instead</button>`
+  }
+  const queue = reviewQueue(course, state, now)
   const card = queue[0]
   if (!card) {
-    const when = reviewQueue(course, state, Infinity)[0]?.due
-    return `<h1>Review</h1><h2>Nothing due right now</h2>
-      <p>${Number.isFinite(when) ? "Next review " + esc(new Date(when).toLocaleString()) + "." : "Answer a quiz question to start reviewing that unit."}</p>
+    const when = Math.min(reviewQueue(course, state, Infinity)[0]?.due ?? Infinity,
+      dueCases(course, state, Infinity)[0]?.due ?? Infinity)
+    return `<h1>Review</h1><h2>No flashcards due right now</h2>
+      <p>${due.length ? "Select Review for your pending independent cases." : Number.isFinite(when) ? "Next review " + esc(new Date(when).toLocaleString()) + "." : "Answer a quiz question to start reviewing that unit."}</p>
       <p>Recall a card without looking. A miss brings it back in ten minutes. Success moves it out by 1, 3, 7, 14 and then 30 days.</p>
       ${next("lesson", "Return to lesson")}`
   }
@@ -589,8 +755,11 @@ function review() {
 }
 function show(tab = view, focus = true) {
   view = tab
+  activeCase = null
   const body = {
     lesson, quiz, finish, review, exam,
+    workshop: () => `<article>${unit.workshop}</article>${evidence()}
+      <div class="actions">${next("finish", "Check progress")}<button data-tab="quiz">Review quiz</button></div>`,
     project: () => `<article>${unit.project}</article>${field("project", "Project evidence", "Link or describe the finished work and justify your score.")}
       ${next("finish", "Check progress")}`,
     guide: () => `<h1>${esc(course.title)}</h1><p class="goal">${esc(course.goal)}</p>
@@ -608,15 +777,16 @@ function show(tab = view, focus = true) {
     window.scrollTo(0, 0)
   }
 }
-function openUnit(index, resume = false) {
+function openUnit(index, resume = false, tab = "lesson") {
   unit = units[index] ?? units[0]
   log = unitLog(unit)
   questionIndex = resume && Number.isInteger(state.questionIndex) && unit.questions[state.questionIndex]
     ? state.questionIndex : 0
   const available = ["guide", "lesson", "quiz", "finish"]
+  if (unit.workshop) available.push("workshop")
   if (unit.exam) available.push("exam")
   if (unit.project) available.push("project")
-  show(resume && available.includes(state.view) ? state.view : "lesson", !resume)
+  show(resume && available.includes(state.view) ? state.view : tab, !resume)
   $("contents").querySelector("[aria-current]")?.scrollIntoView({ block: "nearest" })
 }
 function modal(title, html) {
@@ -647,7 +817,8 @@ function tools() {
     <h3>Study with AI</h3>
     <p>Use the tutor prompt in a lesson or quiz. Take tests independently. A tutor can give hints and propose a fresh problem after grading.</p>
     <button id="newCourse">Design another course</button>
-    <h3>Spaced review</h3><p>Use Review here or import the generated <code>review.txt</code> into Anki. The schedules are independent.</p>`)
+    <h3>Spaced review</h3><p>Use Review here or import the generated <code>review.txt</code> into Anki. The schedules are independent.</p>
+    ${units.some(u => u.cases) ? "<p>Independent cases stay in the reader. Check Review seven days after solving each first case, even if you use Anki for flashcards.</p>" : ""}`)
 }
 function brief() {
   modal("Design another course", `<form id="brief">
@@ -685,7 +856,8 @@ async function readBackup(file) {
 
 document.addEventListener("input", ({ target }) => {
   const q = unit.questions[questionIndex]
-  if (target.id === "barrier") {
+  if (target.dataset.case) activeCase.a[target.dataset.case] = target.value
+  else if (target.id === "barrier") {
     log.barrier = target.value
     $("support").textContent = support[target.value] ?? "Your selection will tailor the next practice prompt."
   }
@@ -701,7 +873,10 @@ document.addEventListener("change", ({ target }) => {
   if (target.id === "import") readBackup(target.files[0])
 })
 document.addEventListener("submit", event => {
-  if (event.target.id === "attempt") {
+  if (event.target.id === "caseForm") {
+    event.preventDefault()
+    updateCase("submit")
+  } else if (event.target.id === "attempt") {
     event.preventDefault()
     const q = unit.questions[questionIndex]
     const reply = log.drafts[q.key] ?? ""
@@ -715,7 +890,9 @@ document.addEventListener("submit", event => {
     } catch (error) { $("error").textContent = error.message }
   } else if (event.target.id === "brief") {
     event.preventDefault()
-    promptBox("Course brief", `Use $course-builder to create a course in a new folder. Read SKILL.md and references/format.md in the course-builder project if the skill isn't installed.\nGoal: ${$("goal").value}\nStarting point: ${$("starting").value}\nHow I learn: ${$("learning").value}\nConstraints: ${$("limits").value}\nTime: ${$("time").value}\nDepth: ${$("depth").value}\nVerify the resources. Put worked examples and hints beneath hard ideas. Build and check study.html and review.txt. Then ask me the first question without showing its answer.`)
+    const practice = $("depth").selectedIndex > 0
+      ? "Give each core topic a practical workshop, a failure to diagnose, and independent cases now and later. Reuse the skill in a project. " : ""
+    promptBox("Course brief", `Use $course-builder to create a course in a new folder. Read SKILL.md and references/format.md in the course-builder project if the skill isn't installed.\nGoal: ${$("goal").value}\nStarting point: ${$("starting").value}\nHow I learn: ${$("learning").value}\nConstraints: ${$("limits").value}\nTime: ${$("time").value}\nDepth: ${$("depth").value}\nVerify the resources. Put worked examples and hints beneath hard ideas. ${practice}Build and check study.html and review.txt. Then ask me the first question without showing its answer.`)
   }
 })
 document.addEventListener("click", async event => {
@@ -732,8 +909,9 @@ document.addEventListener("click", async event => {
   }
   document.body.classList.remove("expanded")
   $("menu").setAttribute("aria-expanded", "false")
-  if (go !== undefined) return openUnit(Number(go))
+  if (go !== undefined) return openUnit(Number(go), false, tab)
   if (tab) return show(tab)
+  if (button.dataset.markCase) return updateCase(button.dataset.markCase)
   if (question !== undefined) { questionIndex = Number(question); return show("quiz") }
   if (mark) { log.answers[q.key].at(-1).correct = mark === "yes"; return show() }
   if (recall) {
@@ -741,7 +919,9 @@ document.addEventListener("click", async event => {
     return show()
   }
   switch (button.id) {
-    case "review": show("review"); break
+    case "review": cardsOnly = false; show("review"); break
+    case "cardsOnly": cardsOnly = true; show("review"); break
+    case "repair": updateCase("repair"); break
     case "tools": tools(); break
     case "newCourse": brief(); break
     case "download": exportProgress(); break

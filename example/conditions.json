@@ -32,5 +32,25 @@
       "What can a shorter notice accidentally change?",
       "Who acts, what they do, the deadline or an exception."
     ]
+  ],
+  "cases": [
+    {
+      "prompt": "A bike shop sign says “If you are bringing a guest, arrive before 9 am. Everyone else should arrive at 9 am.” A proposed edit says “Everyone should arrive by 9 am.” Test a guest arriving at 9 and a solo rider arriving at 8:30, then offer a concise replacement.",
+      "criteria": [
+        "The revised wording permits both arrivals. The original asks the person bringing a guest to arrive earlier and the solo rider to arrive at 9.",
+        "Preserve both classes and the strict boundary, for example “Bringing a guest? Arrive before 9 am. Riding alone? Arrive at 9 am.”"
+      ],
+      "repair": "Write a notice based on “Staff may enter from 8. Visitors enter after 8.” Test exactly 8.",
+      "check": "At 8, staff may enter but visitors must wait. A revision losing that distinction changes access."
+    },
+    {
+      "prompt": "A museum charges a workshop fee for everyone except members who registered in advance. A draft says “Members attend free.” Write a replacement, then test a walk-in member and a nonmember with a reservation.",
+      "criteria": [
+        "A correct draft preserves both requirements, for example “Pay the workshop fee unless you’re a member who registered in advance.”",
+        "Both specified visitors pay. An advance reservation alone is insufficient, and membership alone is insufficient."
+      ],
+      "repair": "Now the museum changes the rule. Either membership or advance registration qualifies. Rewrite and test the same two visitors.",
+      "check": "Both now qualify. One safe version is “The workshop is free if you are a member or registered in advance. Everyone else pays the workshop fee.”"
+    }
   ]
 }

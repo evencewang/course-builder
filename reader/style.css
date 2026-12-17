@@ -119,7 +119,9 @@ fieldset { border: 0; margin: 0; padding: 0; min-width: 0 }
 .choice { display: flex; align-items: flex-start; gap: 12px; border-radius: 8px; border: 1px solid var(--rule); padding: 15px; font-weight: 450; cursor: pointer }
 .choice:has(:checked) { border-color: var(--accent); background: var(--wash) }
 .preserve { white-space: pre-wrap }
-.alert, #error, #status { color: #9b391b; font-weight: 560; margin-top: 12px }
+.alert, #error, #status, #caseError { color: #9b391b; font-weight: 560; margin-top: 12px }
+#case { scroll-margin-top: 18px; border-block: 1px solid var(--rule); margin: 18px 0; padding-bottom: 15px }
+#case h2 { margin-top: 18px }
 dialog { width: min(94%, 580px); padding: 28px; border: 0; border-radius: 16px; color: var(--ink) }
 dialog::backdrop { background: #0d201d69 }
 dialog h2 { margin: 0 0 24px }

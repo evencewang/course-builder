@@ -2,7 +2,7 @@
   "id": "clear-instructions",
   "title": "Writing clear instructions",
   "goal": "Turn an ambiguous notice into instructions someone can follow, then test your revision against the original facts.",
-  "pace": "Two 45-minute sessions",
+  "pace": "Two hours including later practice",
   "guide": "guide.md",
   "units": [
     {
@@ -11,6 +11,7 @@
       "section": "Editing for action",
       "opening": "“Badges must be returned by noon.” Who returns the badge, and where? Which details can you safely infer?",
       "lesson": "actors.md",
+      "workshop": "handoff.md",
       "quiz": "actors.json"
     },
     {
@@ -19,6 +20,7 @@
       "section": "Editing for action",
       "opening": "A notice says “Email only if you need a locker.” Would “Email to confirm your place” send the same people to their inboxes?",
       "lesson": "conditions.md",
+      "workshop": "rules.md",
       "visual": "arrivals.json",
       "quiz": "conditions.json",
       "project": "project.md",

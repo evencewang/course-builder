@@ -13,6 +13,30 @@ export function grade(question, reply) {
   return Math.abs(value - question.answer) <= (question.tolerance ?? 0) + rounding
 }
 
+export function caseStatus(unit, log) {
+  if (!unit.cases) return {}
+  const [first, later] = unit.cases.map(c => log.cases?.[c.key])
+  const due = first?.passedAt ? first.passedAt + 7 * 86400000 : null
+  const revisited = Boolean(due && later?.submittedAt >= due && later.passedAt)
+  return { first, later, due, revisited }
+}
+
+export function dueCases(course, state, now) {
+  const due = []
+  for (const u of course.units) {
+    const { due: date, revisited } = caseStatus(u, state.logs["unit-" + u.id] ?? {})
+    if (date && date <= now && !revisited) due.push({ unit:u, due:date })
+  }
+  return due.sort((a,b) => a.due - b.due)
+}
+
+export function submitCase(problem, attempt, now) {
+  if (attempt.submittedAt) throw new Error("This attempt has already been submitted.")
+  if (!attempt.reply?.trim()) throw new Error("Write down your reasoning first.")
+  if (problem.target && !grade(problem, attempt.value ?? "")) attempt.correct = false
+  attempt.submittedAt = now
+}
+
 export function score(unit, log) {
   const attempts = unit.questions.map(q => log.answers?.[q.key] ?? [])
   const solo = a => a?.correct === true && !a.help
@@ -23,7 +47,8 @@ export function score(unit, log) {
   const total = last.length
   const required = Math.ceil(0.8 * total)
   const ready = marked === total && independent >= required
-  const complete = Boolean(ready && log.evidence?.trim() && (!unit.project || log.project?.trim())
+  const applied = !unit.cases || caseStatus(unit, log).first?.passedAt
+  const complete = Boolean(ready && applied && log.evidence?.trim() && (!unit.project || log.project?.trim())
     && (!unit.exam || (log.submitted && log.checked)))
   return { first, independent, marked, total, required, ready, complete }
 }
@@ -74,6 +99,33 @@ export function restore(course, raw) {
     }
     check(Object.values(log.drafts).every(s => typeof s === "string"))
     check(Object.values(log.hints).every(v => typeof v === "boolean"))
+    if (log.cases !== undefined) {
+      check(object(log.cases))
+      for (const a of Object.values(log.cases)) {
+        check(object(a))
+        for (const field of ["reply","value","revision","followup"]) {
+          check(a[field] === undefined || typeof a[field] === "string")
+        }
+        for (const field of ["submittedAt","passedAt"]) {
+          check(a[field] === undefined || (Number.isSafeInteger(a[field]) && a[field] > 0 && a[field] < 8640000000000000))
+        }
+        check(a.submittedAt === undefined || a.reply?.trim())
+        check(a.correct === undefined || (a.submittedAt && typeof a.correct === "boolean"))
+        check(a.revealed === undefined || (a.correct === false && a.revealed === true && a.revision?.trim()))
+        check(a.passedAt === undefined || (a.passedAt >= a.submittedAt && (a.correct === true || a.revealed)))
+      }
+    }
+  }
+  for (const unit of course.units ?? []) {
+    const log = data.logs["unit-" + unit.id] ?? {}
+    const { later, due } = caseStatus(unit, log)
+    if (later?.submittedAt) check(due && later.submittedAt >= due)
+    for (const c of unit.cases ?? []) {
+      const a = log.cases?.[c.key]
+      if (a?.submittedAt && c.target) {
+        check(typeof a.value === "string" && (grade(c, a.value) || a.correct === false))
+      }
+    }
   }
   for (const review of Object.values(data.reviews)) {
     check(object(review) && Number.isInteger(review.level) && review.level >= -1 && review.level <= 4

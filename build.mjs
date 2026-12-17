@@ -32,9 +32,10 @@ md.renderer.rules.link_open = (tokens, index, options, env, renderer) => {
     token.attrSet("rel", "noopener noreferrer")
   } else {
     const target = join(dirname(env.file), href)
-    const unit = env.units.findIndex(u => u.lesson === target)
+    const unit = env.units.findIndex(u => u.lesson === target || u.workshop === target)
     if (unit >= 0) {
       token.attrSet("data-go", String(unit))
+      if (env.units[unit].workshop === target) token.attrSet("data-tab", "workshop")
       token.attrSet("href", "#main")
     } else if (href.endsWith(".py") && env.lab?.includes(target)) {
       token.attrSet("href", "#lab")
@@ -52,7 +53,7 @@ const id = s => text(s) && /^[a-z0-9][a-z0-9-]{0,62}$/.test(s)
 const fingerprint = data => createHash("sha256").update(JSON.stringify(data)).digest("hex").slice(0, 16)
 
 function practice(data, file) {
-  const { questions, cards } = data
+  const { questions, cards, cases } = data
   requireValue(Array.isArray(questions) && questions.length, file + " needs questions")
   const used = new Set()
   for (const [i, q] of questions.entries()) {
@@ -77,7 +78,23 @@ function practice(data, file) {
     && c.length === 2 && c.every(s => text(s) && !/[\t\r\n]/.test(s))),
   file + " needs one-line [front, back] cards")
   requireValue(new Set(cards.map(c => c[0])).size === cards.length, file + " repeats a card front")
-  return { questions, cards: cards.map(([front, back]) => ({ front, back, key: fingerprint(front) })) }
+  if (cases !== undefined) {
+    requireValue(Array.isArray(cases) && cases.length === 2, file + " needs a pair of independent cases")
+    for (const c of cases) {
+      requireValue([c.prompt, c.repair, c.check].every(text) && Array.isArray(c.criteria)
+        && c.criteria.length >= 2 && c.criteria.every(text), file + " needs case instructions, criteria and a repair with its check")
+      requireValue(!used.has(c.prompt) && !used.has(c.repair) && c.prompt !== c.repair, file + " needs distinct cases")
+      used.add(c.prompt)
+      used.add(c.repair)
+      if (c.answer !== undefined || c.target !== undefined || c.tolerance !== undefined) {
+        requireValue(text(c.target) && Number.isFinite(c.answer)
+          && (c.tolerance === undefined || (Number.isFinite(c.tolerance) && c.tolerance >= 0)),
+        file + " needs a labeled numeric target, answer and valid tolerance")
+      }
+      c.key = fingerprint([cases[0] === c ? null : cases[0].key, c.prompt, c.target, c.answer, c.tolerance, c.repair])
+    }
+  }
+  return { questions, cases, cards: cards.map(([front, back]) => ({ front, back, key: fingerprint(front) })) }
 }
 
 function validateVisual(data, file) {
@@ -141,7 +158,7 @@ export function readCourse(directory) {
   requireValue(Array.isArray(units) && units.length, "Include at least one unit")
   const seen = new Set()
   const lessons = units.map((unit, i) => {
-    const { id: key, title, section, opening, lesson, quiz, project, exam, key: answers, lab, visual } = unit
+    const { id: key, title, section, opening, lesson, quiz, workshop, project, exam, key: answers, lab, visual } = unit
     requireValue(id(key) && !seen.has(key) && [title, section, opening].every(text),
       "Unit " + (i + 1) + " needs a unique id, title, section and opening")
     seen.add(key)
@@ -151,6 +168,7 @@ export function readCourse(directory) {
       id: key, title, section, opening, lab, lesson: render(lesson, true, lab, visual),
       visual: visual === undefined ? undefined : validateVisual(json(visual), visual),
       ...practice(json(quiz), quiz),
+      workshop: workshop === undefined ? undefined : render(workshop),
       project: project === undefined ? undefined : render(project),
       exam: exam === undefined ? undefined : render(exam),
       key: answers === undefined ? undefined : render(answers),
@@ -165,7 +183,7 @@ export function compile(directory) {
   const parts = {
     STYLE: asset("style.css"),
     DATA: JSON.stringify(course).replaceAll("<", "\\u003c"),
-    LOGIC: asset("logic.js") + "\n" + asset("explorer.js"),
+    LOGIC: [asset("logic.js"), asset("explorer.js"), asset("cases.js")].join("\n"),
     APP: asset("app.js"),
   }
   const html = asset("index.html").replace(/<!--(STYLE|DATA|LOGIC|APP)-->/g, (_, key) => parts[key])

@@ -90,3 +90,26 @@ test("a chart must have a valid second frame and marker", t => {
   write("unit.md","## Introduction\n\n<!-- visual -->\n\n## Explanation")
   assert.match(readCourse(dir).units[0].lesson,/Introduction[\s\S]*id="explorer"[\s\S]*Explanation/)
 })
+
+test("case pairs add a distinct application and preserve history on existing questions", t => {
+  const {dir,write,unit,manifest,quiz} = fixture(t)
+  const old = readCourse(dir).units[0]
+  const example = {prompt:"Compute the total",target:"Minutes",answer:5,criteria:["Arithmetic","Units"],repair:"Try a new rate",check:"Check using a table"}
+  const later = {prompt:"Choose the faster trip",criteria:["Comparison","Cost"],repair:"Reverse the route",check:"Use the changed costs"}
+  unit.workshop = "lab.md"
+  write("course.json",manifest)
+  write("lab.md","Construct a counterexample.")
+  write("unit.md","Try [the workshop](lab.md).")
+  for (const cases of [[example],[example,example],[example,{...later,criteria:[]}],[example,{...later,answer:1}],[example,{...later,repair:quiz.questions[0].prompt}]]) {
+    write("quiz.json",{...quiz,cases})
+    assert.throws(() => readCourse(dir))
+  }
+  write("quiz.json",{...quiz,cases:[example,later]})
+  const revised = readCourse(dir).units[0]
+  assert.equal(revised.questions[0].key,old.questions[0].key)
+  assert.match(revised.lesson,/data-tab="workshop"/)
+  assert.match(revised.workshop,/counterexample/)
+  assert.notEqual(revised.cases[0].key,revised.cases[1].key)
+  write("quiz.json",{...quiz,cases:[{...example,answer:8},later]})
+  assert.notEqual(revised.cases[1].key,readCourse(dir).units[0].cases[1].key)
+})

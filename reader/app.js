@@ -6,6 +6,7 @@ const units = course.units
 const storageKey = "course-builder.1." + course.id
 let state = { version: 1, course: course.id, logs: {}, reviews: {} }
 let blocked = false
+let cardsOnly = false
 let unit, log, view, questionIndex
 $("title").textContent = course.title
 $("pace").textContent = course.pace
@@ -34,10 +35,11 @@ function unitLog(u) {
 }
 function nav() {
   let section
-  let count = 0
+  let count = 0, revisited = 0
   const links = units.map((u, i) => {
     const done = score(u, unitLog(u)).complete
     if (done) count++
+    if (caseStatus(u, unitLog(u)).revisited) revisited++
     const heading = u.section === section ? "" : `<h3>${esc(u.section)}</h3>`
     section = u.section
     const current = u === unit && !["guide", "review"].includes(view)
@@ -46,14 +48,17 @@ function nav() {
       ${esc(u.title)}</button>`
   })
   $("meter").innerHTML = `<progress aria-label="Units completed" value="${count}" max="${units.length}"></progress>
-    <span>${count} of ${units.length} complete</span>`
+    <span>${count} of ${units.length} complete</span>
+    ${units.some(u => u.cases) ? `<div>${revisited} of ${units.filter(u => u.cases).length} later cases checked</div>` : ""}`
   $("contents").innerHTML = `<button data-tab="guide" ${view === "guide" ? 'aria-current="page"' : ""}>Course guide</button>` + links.join("")
-  $("review").textContent = "Review · " + reviewQueue(course, state, Date.now()).length
+  const now = Date.now()
+  $("review").textContent = "Review · " + (reviewQueue(course, state, now).length + dueCases(course, state, now).length)
   $("location").textContent = view === "guide" ? course.title : view === "review" ? "Spaced review" : unit.section
   document.title = (view === "guide" ? "Guide" : view === "review" ? "Review" : unit.title) + " | " + course.title
 }
 function tabs() {
   const options = [["lesson", "Lesson"], ["quiz", "Quiz"]]
+  if (unit.workshop) options.push(["workshop", "Workshop"])
   if (unit.project) options.push(["project", "Project"])
   if (unit.exam) options.push(["exam", "Test"])
   options.push(["finish", "Check progress"])
@@ -74,7 +79,12 @@ function lesson() {
     <button id="coach" class="text">Prepare a tutor prompt</button></section>
     ${unit.lab ? `<details id="lab" class="lab"><summary>Interactive lab</summary><p>Run in your course folder. Predict before changing any controls.</p><pre><code>${esc(unit.lab)}</code></pre></details>` : ""}
     <article>${unit.lesson}</article>
-    <div class="actions">${next("quiz", "Take the quiz")}</div>`
+    <div class="actions">${next("quiz", "Take the quiz")}${unit.workshop ? '<button data-tab="workshop">Open workshop</button>' : ""}</div>`
+}
+function evidence() {
+  return unit.workshop
+    ? field("evidence", "Workshop evidence", "Name your artifact. Give one test input, prediction and actual result. What broke, and how did you fix or explain it?")
+    : field("evidence", "Evidence of transfer", "What changed in the new case? Include a calculation, artifact or explanation you produced unaided.")
 }
 function quiz() {
   const q = unit.questions[questionIndex]
@@ -91,8 +101,9 @@ function quiz() {
   let body
   if (item) {
     const verdict = item.correct === null ? "Compare your reasoning" : item.correct ? "Correct" : "Revisit this step"
-    const advance = questionIndex === total - 1 ? next("finish", "Check progress")
-      : `<button data-question="${questionIndex + 1}" class="primary">Next question →</button>`
+    const advance = questionIndex < total - 1
+      ? `<button data-question="${questionIndex + 1}" class="primary">Next question →</button>`
+      : unit.workshop && !log.evidence?.trim() ? next("workshop", "Open workshop") : next("finish", "Check progress")
     body = `<div class="answer"><h3>Your attempt${item.help ? " · with help" : ""}</h3>
       <p class="preserve">${esc(item.reply)}</p></div>
       <section class="opening" aria-live="polite"><h2>${verdict}</h2>
@@ -150,7 +161,9 @@ function finish() {
     ${ready ? "" : `<p><button data-question="${Math.max(target, 0)}">Return to the quiz</button></p>`}
     ${unit.project && !log.project?.trim() ? next("project", "Record your project") : ""}
     ${unit.exam && !log.checked ? next("exam", "Complete the test") : ""}
-    ${field("evidence", "Evidence of transfer", "What changed in the new case? Include a calculation, artifact or explanation you produced unaided.")}
+    ${unit.workshop && !log.evidence?.trim() ? next("workshop", "Build and test your work") : ""}
+    ${evidence()}
+    ${unit.cases ? progressCases() : ""}
     <label for="barrier">Where would extra practice help?</label>
     <select id="barrier" data-field="barrier">
       <option value="">Still figuring it out</option>
@@ -160,16 +173,23 @@ function finish() {
     <p id="support" class="muted" aria-live="polite">${esc(support[log.barrier] ?? "Your selection will tailor the next practice prompt.")}</p>
     <div class="actions"><button id="record">Save and check</button><button id="coach">Request a fresh problem</button></div>
     ${complete && i + 1 < units.length ? `<button data-go="${i + 1}" class="primary">Next · ${esc(units[i + 1].title)} →</button>` : ""}
-    ${complete && units.every(u => score(u, unitLog(u)).complete) ? '<p>All units complete. Export your progress and revisit the hardest case next week.</p>' : ""}`
+    ${complete && units.every(u => score(u, unitLog(u)).complete) ? '<p>All units complete. Export your progress and check Review for any remaining cases.</p>' : ""}`
 }
 
 function review() {
-  const queue = reviewQueue(course, state, Date.now())
+  const now = Date.now()
+  const due = dueCases(course, state, now)
+  if (!cardsOnly && due.length) {
+    return `<h1>Independent review</h1><p class="muted">${due.length} due · Work from the clues in the problem.</p>
+      ${caseActivity(due[0].unit, true)}<button id="cardsOnly">Review cards instead</button>`
+  }
+  const queue = reviewQueue(course, state, now)
   const card = queue[0]
   if (!card) {
-    const when = reviewQueue(course, state, Infinity)[0]?.due
-    return `<h1>Review</h1><h2>Nothing due right now</h2>
-      <p>${Number.isFinite(when) ? "Next review " + esc(new Date(when).toLocaleString()) + "." : "Answer a quiz question to start reviewing that unit."}</p>
+    const when = Math.min(reviewQueue(course, state, Infinity)[0]?.due ?? Infinity,
+      dueCases(course, state, Infinity)[0]?.due ?? Infinity)
+    return `<h1>Review</h1><h2>No flashcards due right now</h2>
+      <p>${due.length ? "Select Review for your pending independent cases." : Number.isFinite(when) ? "Next review " + esc(new Date(when).toLocaleString()) + "." : "Answer a quiz question to start reviewing that unit."}</p>
       <p>Recall a card without looking. A miss brings it back in ten minutes. Success moves it out by 1, 3, 7, 14 and then 30 days.</p>
       ${next("lesson", "Return to lesson")}`
   }
@@ -182,8 +202,11 @@ function review() {
 }
 function show(tab = view, focus = true) {
   view = tab
+  activeCase = null
   const body = {
     lesson, quiz, finish, review, exam,
+    workshop: () => `<article>${unit.workshop}</article>${evidence()}
+      <div class="actions">${next("finish", "Check progress")}<button data-tab="quiz">Review quiz</button></div>`,
     project: () => `<article>${unit.project}</article>${field("project", "Project evidence", "Link or describe the finished work and justify your score.")}
       ${next("finish", "Check progress")}`,
     guide: () => `<h1>${esc(course.title)}</h1><p class="goal">${esc(course.goal)}</p>
@@ -201,15 +224,16 @@ function show(tab = view, focus = true) {
     window.scrollTo(0, 0)
   }
 }
-function openUnit(index, resume = false) {
+function openUnit(index, resume = false, tab = "lesson") {
   unit = units[index] ?? units[0]
   log = unitLog(unit)
   questionIndex = resume && Number.isInteger(state.questionIndex) && unit.questions[state.questionIndex]
     ? state.questionIndex : 0
   const available = ["guide", "lesson", "quiz", "finish"]
+  if (unit.workshop) available.push("workshop")
   if (unit.exam) available.push("exam")
   if (unit.project) available.push("project")
-  show(resume && available.includes(state.view) ? state.view : "lesson", !resume)
+  show(resume && available.includes(state.view) ? state.view : tab, !resume)
   $("contents").querySelector("[aria-current]")?.scrollIntoView({ block: "nearest" })
 }
 function modal(title, html) {
@@ -240,7 +264,8 @@ function tools() {
     <h3>Study with AI</h3>
     <p>Use the tutor prompt in a lesson or quiz. Take tests independently. A tutor can give hints and propose a fresh problem after grading.</p>
     <button id="newCourse">Design another course</button>
-    <h3>Spaced review</h3><p>Use Review here or import the generated <code>review.txt</code> into Anki. The schedules are independent.</p>`)
+    <h3>Spaced review</h3><p>Use Review here or import the generated <code>review.txt</code> into Anki. The schedules are independent.</p>
+    ${units.some(u => u.cases) ? "<p>Independent cases stay in the reader. Check Review seven days after solving each first case, even if you use Anki for flashcards.</p>" : ""}`)
 }
 function brief() {
   modal("Design another course", `<form id="brief">
@@ -278,7 +303,8 @@ async function readBackup(file) {
 
 document.addEventListener("input", ({ target }) => {
   const q = unit.questions[questionIndex]
-  if (target.id === "barrier") {
+  if (target.dataset.case) activeCase.a[target.dataset.case] = target.value
+  else if (target.id === "barrier") {
     log.barrier = target.value
     $("support").textContent = support[target.value] ?? "Your selection will tailor the next practice prompt."
   }
@@ -294,7 +320,10 @@ document.addEventListener("change", ({ target }) => {
   if (target.id === "import") readBackup(target.files[0])
 })
 document.addEventListener("submit", event => {
-  if (event.target.id === "attempt") {
+  if (event.target.id === "caseForm") {
+    event.preventDefault()
+    updateCase("submit")
+  } else if (event.target.id === "attempt") {
     event.preventDefault()
     const q = unit.questions[questionIndex]
     const reply = log.drafts[q.key] ?? ""
@@ -308,7 +337,9 @@ document.addEventListener("submit", event => {
     } catch (error) { $("error").textContent = error.message }
   } else if (event.target.id === "brief") {
     event.preventDefault()
-    promptBox("Course brief", `Use $course-builder to create a course in a new folder. Read SKILL.md and references/format.md in the course-builder project if the skill isn't installed.\nGoal: ${$("goal").value}\nStarting point: ${$("starting").value}\nHow I learn: ${$("learning").value}\nConstraints: ${$("limits").value}\nTime: ${$("time").value}\nDepth: ${$("depth").value}\nVerify the resources. Put worked examples and hints beneath hard ideas. Build and check study.html and review.txt. Then ask me the first question without showing its answer.`)
+    const practice = $("depth").selectedIndex > 0
+      ? "Give each core topic a practical workshop, a failure to diagnose, and independent cases now and later. Reuse the skill in a project. " : ""
+    promptBox("Course brief", `Use $course-builder to create a course in a new folder. Read SKILL.md and references/format.md in the course-builder project if the skill isn't installed.\nGoal: ${$("goal").value}\nStarting point: ${$("starting").value}\nHow I learn: ${$("learning").value}\nConstraints: ${$("limits").value}\nTime: ${$("time").value}\nDepth: ${$("depth").value}\nVerify the resources. Put worked examples and hints beneath hard ideas. ${practice}Build and check study.html and review.txt. Then ask me the first question without showing its answer.`)
   }
 })
 document.addEventListener("click", async event => {
@@ -325,8 +356,9 @@ document.addEventListener("click", async event => {
   }
   document.body.classList.remove("expanded")
   $("menu").setAttribute("aria-expanded", "false")
-  if (go !== undefined) return openUnit(Number(go))
+  if (go !== undefined) return openUnit(Number(go), false, tab)
   if (tab) return show(tab)
+  if (button.dataset.markCase) return updateCase(button.dataset.markCase)
   if (question !== undefined) { questionIndex = Number(question); return show("quiz") }
   if (mark) { log.answers[q.key].at(-1).correct = mark === "yes"; return show() }
   if (recall) {
@@ -334,7 +366,9 @@ document.addEventListener("click", async event => {
     return show()
   }
   switch (button.id) {
-    case "review": show("review"); break
+    case "review": cardsOnly = false; show("review"); break
+    case "cardsOnly": cardsOnly = true; show("review"); break
+    case "repair": updateCase("repair"); break
     case "tools": tools(); break
     case "newCourse": brief(); break
     case "download": exportProgress(); break

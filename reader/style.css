@@ -126,12 +126,12 @@ dialog { width: min(94%, 580px); padding: 28px; border: 0; border-radius: 16px; 
 dialog::backdrop { background: #0d201d69 }
 dialog h2 { margin: 0 0 24px }
 dialog form[method] { float: right }
-#explorer { border-block: 1px solid var(--rule); margin: 32px 0; padding: 15px 0 6px; font-size: 1rem; line-height: 1.55 }
-#explorer h2 { margin-top: .4em }
-#plot { background: var(--paper); padding: 16px 20px; border-radius: 10px; margin: 16px 0 }
-#plot svg { display: block; width: 100%; max-height: 440px; font-size: 16px; font-variant-numeric: tabular-nums; fill: var(--ink) }
-#plot details { margin: 4px 0 0; max-height: 18rem; overflow: auto }
-#plot summary, .axis, .legend { font-size: .88rem }
+.explorer { border-radius: 10px; background: var(--paper); padding: clamp(16px,3vw,24px); border: 1px solid var(--rule); margin: 32px 0; font-size: 1rem; line-height: 1.55 }
+.explorer h2 { margin-top: .4em; font-size: 1.38rem }
+.plot { background: white; border: 1px solid var(--rule); padding: 12px; border-radius: 10px; margin: 16px 0 }
+.plot svg { display: block; width: 100%; max-height: 440px; font-size: 16px; font-variant-numeric: tabular-nums; fill: var(--ink) }
+.plot details { margin: 4px 0 0; max-height: 18rem; overflow: auto }
+.plot summary, .axis, .legend { font-size: .88rem }
 .axis { margin: 0; font-weight: 580 }
 .legend { display: flex; justify-content: center; flex-wrap: wrap; gap: 16px; margin-top: 12px }
 .centered { text-align: center }
@@ -142,14 +142,112 @@ dialog form[method] { float: right }
 .slider input { width: 100%; accent-color: var(--accent); margin: 0; cursor: pointer }
 .slider button { font-size: 1.1rem; padding: 0 }
 button:disabled { opacity: .45; cursor: default }
-#stepLabel { float: right; color: var(--accent); font-variant-numeric: tabular-nums }
-#reading { font-weight: 650; margin-bottom: .35em; font-variant-numeric: tabular-nums }
+.explorer output { text-align: right; color: var(--accent); font-variant-numeric: tabular-nums }
+.reading { font-weight: 650; margin-bottom: .35em; font-variant-numeric: tabular-nums }
 .bars { display: grid; gap: 12px; font-size: .94rem }
 .bars .row { grid-template-columns: minmax(78px, 28%) minmax(0, 1fr) minmax(55px, auto); font-variant-numeric: tabular-nums }
 .row strong { text-align: right }
 .bars .row div { position: relative; background: #dce9e4; height: 14px }
 .bars b, .bars i { position: absolute; height: 100%; background: var(--accent) }
 .bars i { width: 1px; background: var(--ink) }
+main:has(.chapter) { padding-top: clamp(16px, 2.2vw, 32px); width: min(86%, 740px) }
+.chapter { margin: 26px 0; line-height: 1.7 }
+.chapter p, .task { text-wrap: pretty }
+.chapter h3 { font-size: 1.28rem; margin-top: 1.9em }
+.unitLine { font-weight: 640; color: var(--muted); margin-bottom: 8px; font-size: .94rem }
+.unitLine + .tabs { margin-bottom: 18px }
+.unitLine ~ h1 { font-size: clamp(1.94rem, 3.75vw, 2.78rem); margin: 12px 0 20px }
+.lessonHeading, .turnPage { display: flex; gap: 10px; justify-content: space-between; align-items: center }
+.lessonHeading button { font-size: .86rem; color: var(--muted) }
+.eyebrow { font-size: .8rem; line-height: 1.25; font-weight: 680; color: var(--accent); letter-spacing: .028em; margin: 0 0 10px }
+.lessonHeading .eyebrow { margin: 0; font-variant-numeric: tabular-nums }
+#steps { display: flex; margin: -4px -2px 0 }
+#steps button { flex: 1; min-width: 0; min-height: 24px; padding: 0 2px; border: none; background: transparent }
+#steps button::before { content: ""; display: block; height: 5px; background: #dce6e2; border-radius: 4px }
+#steps .started::before { background: #96c8b9 }
+#steps .done::before { background: var(--accent) }
+#steps [aria-current]::before, #steps button:hover::before { background: #b86814; height: 8px }
+.turnPage { margin-top: 14px; align-items: stretch }
+.turnPage button { padding-block: 14px }
+.turnPage .primary { margin-left: auto; text-align: left }
+.turnPage button:first-child:not(.primary) { flex: 0 0 auto }
+#stepStatus { margin-top: 30px; border-top: 1px solid var(--rule); padding-top: 20px }
+#contents button small:not(.sr) { display: block; margin-top: 4px; font-weight: 460; font-size: .77rem; color: var(--muted) }
+.lessonList { list-style: none; margin: 12px 0; padding: 0 }
+.lessonList li { margin: 0; padding: 0 }
+#panel .lessonList button { display: flex; width: 100%; align-items: center; gap: 12px; text-align: left; border: none; padding: 9px; font-size: .95rem }
+#panel .lessonList button[aria-current] { background: var(--wash); color: var(--accent) }
+#contents .lessonList { margin: 6px 0 15px 17px; padding-left: 6px; border-left: 1px solid #c3d5cc }
+#contents .lessonList button { min-height: 36px; font-size: .82rem; padding: 7px; gap: 6px; color: var(--muted) }
+#contents .lessonList [aria-current] { color: var(--accent); background: #fff; box-shadow: inset 3px 0 0 var(--accent); border-radius: 0 5px 5px 0 }
+.lessonList button span { font-variant-numeric: tabular-nums; font-size: .8rem; min-width: 22px }
+#contents .lessonList .done span, .lessonList .done span { color: var(--accent); font-weight: 700 }
+.foundLesson { width: 100%; text-align: left; padding: 12px; border: 0; border-bottom: 1px solid var(--rule) }
+.foundLesson small { display: block; font-size: .8rem; color: var(--muted); margin-bottom: 4px }
+.notebook p { margin: 5px 0 0 }
+.notebook, .sources { margin: 9px 0 15px; padding: 2px 0 8px; border-bottom: 1px solid var(--rule) }
+.notebook textarea { margin: 8px 0 0 }
+.practice { margin-block: 30px; padding: clamp(17px,3vw,26px); border: 1px solid #dfd8c2; background: #fffcf3; border-radius: 12px; line-height: 1.5; font-size: 1rem }
+.practice .eyebrow { color: #835112; display: flex; align-items: center; gap: 8px }
+.practice .eyebrow::before { content: ""; width: 14px; height: 14px; background: #d58624; clip-path: polygon(50% 0,66% 34%,100% 50%,66% 66%,50% 100%,34% 66%,0 50%,34% 34%) }
+.practice .task { font-size: 1.11rem; font-weight: 585; line-height: 1.45; margin-block: 6px 14px }
+.practice .choice { background: white; padding: 12px 14px; margin-block: 8px }
+.practice .choice:hover, .practice .choice:has(:checked) { border-color: var(--accent); background: var(--wash) }
+.practice .actions { margin: 14px 0 0 }
+.practice .actions button { min-width: 90px }
+.practice .numberInput { font-size: .87rem; color: var(--muted); margin-top: 4px }
+.practice .numberInput input { display: block; max-width: 320px; margin: 6px 0 0; color: var(--ink); font-weight: 450 }
+.practice .bank { padding: 12px 12px 12px 34px; background: #f4efdf; border-radius: 8px }
+.practice li { margin: 5px 0 }
+.match { padding: 6px 0; margin: 5px 0 }
+.match legend { font-weight: 580; line-height: 1.35 }
+.match div { display: flex; gap: 6px; flex-wrap: wrap }
+.match label { position: relative; margin: 0; cursor: pointer }
+.match label input { position: absolute; opacity: 0; margin: 0; width: 100%; height: 100%; cursor: pointer }
+.match label span:first-of-type { display: grid; width: 46px; height: 42px; place-items: center; background: white; border: 1px solid #b4c7c0; border-radius: 7px }
+.match label:hover span:first-of-type { border-color: var(--accent) }
+.match input:checked + span { color: white; background: var(--accent); border-color: var(--accent) }
+.match input:focus-visible + span { outline: 3px solid #1e8e79; outline-offset: 2px }
+.pool, .arranged { display: grid; gap: 7px }
+.arranged:not(:empty) { border-bottom: 1px dashed #cbc4ac; margin-bottom: 10px; padding-bottom: 10px }
+.arranged button, .pool button { text-align: left; display: flex; align-items: center; gap: 12px; font-weight: 500; padding: 11px 14px }
+.arranged button { background: var(--wash); border-color: #91b6a6 }
+.arranged button b { color: var(--accent); font-variant-numeric: tabular-nums }
+.arranged button span { color: var(--muted); margin-left: auto }
+.result:empty { display: none }
+.result, .clue { margin: 16px 0 0; padding-top: 12px; border-top: 1px solid #d9d2bb }
+.result:focus { outline: none }
+.result p, .result details { margin: 6px 0 }
+.result strong { color: #805119 }
+.practice.solved { background: #edf8f2; border-color: #b4d8c9 }
+.practice.solved .eyebrow, .practice.solved .result strong { color: var(--accent) }
+.practice.solved .eyebrow::before { background: var(--accent) }
+.solved .result { border-color: #bdd9cd }
+.verdict { display: block; margin-bottom: 12px }
+.plot > table { margin: 0 }
+.plot > table td { vertical-align: top }
+.plot > table th { text-align: left }
+.plot td.changed { background: #ffedb9; font-weight: 630 }
+.explorer label { display: flex; justify-content: space-between; gap: 12px }
+.comparison { align-items: center; flex-wrap: wrap; margin-bottom: 12px }
+.comparison select { max-width: 100%; width: auto; margin: 0; color: var(--accent) }
+.explorer details:last-child { margin-bottom: 0 }
+.explorer input[type=range] { padding: 0; background: transparent; min-height: 34px; margin: 0 }
+.explorer .slider { gap: 15px }
+.target { border-top: 1px dashed #bad1c9; padding-top: 14px }
+.target strong, .target [role=status] { color: var(--accent); font-weight: 650 }
+.target p { margin: 6px 0 12px }
+.target p:empty { display: none }
+.timeline { display: flex; text-align: center; font-size: .92rem; font-variant-numeric: tabular-nums }
+.timeline div { min-width: 0; border-right: 2px solid white; border-radius: 5px; padding: 12px 1px; background: #d5eae0; color: #064a3d }
+.timeline div.band0 { background: #ffe6b4; color: #713e08 }
+.timeline div.band2 { background: #e6e2f3; color: #4a3f74 }
+.timeline span { display: block; font-size: .83rem; font-weight: 640 }
+.elapsed { margin: 10px 0 0; font-variant-numeric: tabular-nums; text-align: right }
+@media (prefers-reduced-motion: no-preference) {
+  .solved .verdict { animation: acknowledge .24s ease-out }
+  @keyframes acknowledge { from { opacity: .35; transform: translateY(4px) } }
+}
 @media (max-width: 860px) {
   .shell { display: block }
   #rail { display: none; position: fixed; left: 0; top: 70px; height: calc(100dvh - 70px); width: 100%; z-index: 2 }
@@ -158,7 +256,7 @@ button:disabled { opacity: .45; cursor: default }
   .expanded header { position: fixed; top: 0; width: 100%; z-index: 3; background: white }
   #menu { display: block; margin-right: auto }
   #location { display: none }
-  main, footer, .alert { width: calc(100% - 36px) }
+  main, main:has(.chapter), footer, .alert { width: calc(100% - 36px) }
   header { gap: 7px; padding: 12px 14px; min-height: 70px }
   header button { padding: 8px; font-size: .84rem }
   .opening { padding: 18px }
@@ -168,8 +266,14 @@ button:disabled { opacity: .45; cursor: default }
   th, td { padding: 7px 10px }
 }
 @media (max-width: 540px) {
-  #plot { padding: 14px 8px }
-  #plot svg { font-size: 21px }
+  .lessonHeading button { font-size: .81rem }
+  .unitLine { font-size: .85rem }
+  .turnPage { flex-direction: column-reverse }
+  .turnPage .primary { margin: 0; text-align: center }
+  .practice .task { font-size: 1.035rem }
+  .practice .choice { font-size: .95rem }
+  .plot { padding: 14px 8px }
+  .plot svg { font-size: 21px }
 }
 @media print {
   .shell { display: block }

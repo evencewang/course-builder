@@ -2,9 +2,9 @@
 
 Build a personal course around something you want to **do**. An AI skill turns a goal, available time and prior knowledge into lessons and assessments. A local app turns the source files into a study guide you can open in a browser, even offline.
 
-[Try the two-lesson writing course](example/study.html) · [See the source](example/course.json) · [Authoring guide](references/format.md)
+[Try the four-lesson writing course](example/study.html) · [See the source](example/course.json) · [Authoring guide](references/format.md)
 
-On GitHub, download the HTML file with **Download raw file**, then open the saved copy in a current browser. The reader needs no installation, API key or server. Try the second lesson's adjustable example, make a first attempt on the quiz and open **Review**. Use **Study tools → Design another course** to prepare a brief.
+On GitHub, download the HTML file with **Download raw file**, then open the saved copy in a current browser. The reader needs no installation, API key or server. Start by editing a museum sign. Try matching the details to their jobs, then move the slider in the second unit and see who would make an unnecessary call. Use **Study tools → Design another course** to prepare a brief.
 
 ## Build your own course
 
@@ -59,7 +59,9 @@ The skill asks what you know, what you find difficult and how you like to learn.
 
 ## How practice works
 
-- **Predict and inspect.** Give a first answer, look at a worked example and change an input. Every graph has a numerical view. Markdown, math, local images and interactive examples travel with the file.
+- **Study one idea at a time.** A unit can hold a sequence of short lessons. Use **Find a lesson** to search the examples and explanations. Each lesson remembers its own notes. Outside sources are optional by default.
+- **Try it immediately.** Make a choice, enter a number or fraction, order steps or match terms. A miss gives a clue and the option of seeing the worked answer. The lesson list marks pages where every check has been solved, including retries with help. These checks stay separate from quiz scores and unit completion.
+- **Predict and inspect.** Change one input at a time in a timeline, table or graph. Keep the slider still and change a second condition to test what would reverse a decision. Every graph has a numerical view. Markdown, math, local images and interactive examples travel with the file.
 - **Practice.** Numbers and choices are scored locally. Written reasoning gets a model answer and criteria for self-marking. An attempt with a hint is tagged. The reader preserves each submitted answer, including the first one.
 - **Build and test.** In an applied course, open **Workshop** and make something without copying the example. Deliberately break one assumption. Record an input, a result, a failure and what you changed. Use the artifact again in a later project.
 - **Demonstrate.** Mark every quiz item and reach 80% unaided on the latest attempts, rounded up to a whole question. Record your work. In units with independent cases, solve the first in **Check progress**. The app evaluates numeric targets, and you check your reasoning after submission. A miss leads to a different problem. First attempts and repairs remain distinct. Projects require evidence and tests require a submitted and checked attempt. All units stay open for browsing.

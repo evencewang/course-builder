@@ -4,7 +4,7 @@ The skill root contains `SKILL.md`, `build.mjs` and `package.json`. See [the wor
 
 ## Manifest
 
-Create `course.json`. Use one unit per lesson. Paths are relative to the course root. Choose stable lowercase ASCII IDs (letters, digits, hyphens, up to 63 characters, start with a letter or digit). Give each course its own ID.
+Create `course.json`. Each unit groups the lessons leading to one assessed skill. Paths are relative to the course root. Choose stable lowercase ASCII IDs (letters, digits, hyphens, up to 63 characters, start with a letter or digit). Give each course its own ID.
 
 ```json
 {
@@ -29,16 +29,51 @@ Create `course.json`. Use one unit per lesson. Paths are relative to the course 
 
 `guide`, `project` and `lab` are optional. Supply `exam` and `key` as a pair on milestone units. The guide should give a route, starting diagnostic, total time and review plan. A lab is a **displayed command string**, for example `"lab": "uv run marimo edit labs/model.py"`. Provide the actual lab, dependencies and verification separately. Include a low-tech equivalent. Never put credentials in the command.
 
-Use Markdown. The reader supplies the lesson title and removes a leading H1. Use H2 for lesson sections. Link via HTTPS to external sources. Link between lessons using relative Markdown paths, and to the unit's own Python lab if its path occurs in the lab command. For illustrations you can redistribute, add `![Descriptive alt text](figures/map.png)` relative to the Markdown file. Local PNG, JPEG and WebP files are embedded with their metadata. Remove sensitive metadata first. Use plain ASCII paths without spaces. Other files belong in documentation outside the reader. Raw HTML is disabled. Math uses inline `$x^2$` and separate lines with `$$` for display equations. Use KaTeX-compatible notation and explain the symbols.
+Use Markdown. The reader removes a leading H1 from the lesson file. Link between units, workshops, projects and tests using relative Markdown paths. A link like `[Where the guide stands](actors.md#handoff)` opens a specific lesson by ID. Use HTTPS for optional references. Link to the unit's own Python lab if its path occurs in the lab command. For illustrations you can redistribute, add `![Descriptive alt text](figures/map.png)` relative to the Markdown file. Local PNG, JPEG and WebP files are embedded with their metadata. Remove sensitive metadata first. Use plain ASCII paths without spaces. Other files belong in documentation outside the reader. Raw HTML is disabled. Math uses inline `$x^2$` and separate lines with `$$` for display equations. Use KaTeX-compatible notation and explain the symbols.
+
+## Short lessons and inline practice
+
+After the optional H1, start the lesson file with `## [stable-id] A specific task`. Each such heading starts a new page. Use H3 inside pages. Keep IDs unique within the unit. Each page needs at least one `check`. Aim for two or more interleaved with the teaching. Keep external links in a final `## Optional sources` section. The reader folds it under the last page. Older units without page headings still render as a single document.
+
+Each unindented fenced `check` block contains one JSON object with a unique prompt, a first-step hint and a worked explanation. Use plain text in all fields. The block can go between any two paragraphs. Here is the body of a sample page.
+
+~~~~markdown
+## [tide] Which tide is higher?
+
+Use one fixed mark on the harbour wall. At noon the water is 20 cm below the mark. At six it is 5 cm above.
+
+```check
+{"prompt":"How many centimetres did the water rise?","answer":25,"hint":"Count up to the mark first.","why":"It rose 20 cm to the mark and another 5 cm beyond it. The change is 5 − (−20) = 25 cm."}
+```
+
+The sign depends on which reading is later. Reversing the times changes a rise of 25 cm into a drop of 25 cm.
+
+```check
+{"prompt":"Which value gives a positive rise?","choices":["Earlier minus later","Later minus earlier"],"answer":"Later minus earlier","feedback":["This gives a positive value for a fall.","You measured change in the direction of time."],"hint":"Try starting at zero and rising by two.","why":"The change is the ending height minus the starting height. Starting at 0 and ending at 2 gives +2."}
+```
+~~~~
+
+- **Numbers** accept decimal or fraction input. Specify a numeric `answer` and optionally a nonnegative absolute `tolerance`. Tell learners how to round.
+- **Choice** uses distinct `choices` and an `answer` equal to one full option. Supply one `feedback` string per option to address that specific line of thought.
+- **Ordering** replaces the answer with `"order": ["Fill the kettle","Boil that water","Pour the boiled water"]`. Use at least three distinct steps with genuine dependencies. The reader shuffles them.
+- **Matching** uses `"pairs": [["Minute","Time"],["Metre","Length"],["Gram","Mass"]]`. Both sides must be unique. Give two to six unambiguous pairs for a small screen. The reader shuffles the second column.
+
+See [the writing course](../example/actors.md) for ordering and matching. The reader stores drafts, first attempts, hints and retries by unit and question fingerprint. Editing a prompt, answer, choices, tolerance, steps or pairs starts a new record. Editing the explanation does not. The current lesson and notes follow the stable page ID. A practice tick requires a correct attempt on every check in that lesson. It can include help. It leaves independent performance and review schedules unchanged.
 
 ## Interactive visuals
 
-Put `"visual": "arrivals.json"` in the unit. In the lesson put `<!-- visual -->` alone on a line where the experiment helps, ideally between an initial case and the full explanation. Without the marker the visual appears first. The [working bar example](../example/arrivals.json) uses the same changing input in a writing lesson.
+Put `"visual": "arrivals.json"` in the unit. In the lesson put `<!-- visual -->` alone between blank lines where the experiment helps. Without the marker a legacy single-document lesson places the visual first. A paged unit with a visual requires one explicit marker. The [working bar example](../example/arrivals.json) uses changing input in a writing lesson. For additional in-page experiments put the same JSON directly in a fenced `explore` block. Each experiment has independent controls.
 
 Give each visual a plain-text `title`, a `prompt` asking for a prediction about a later frame, a `control` naming the changing quantity, a `hint` and at least two `frames`. Each frame has a `label`, a numerical or observational `reading` and a plain-language `reason`. The slider visits frames in order. Use one of these formats throughout.
 
 - For bars, put `"bars": [["North", 5], ["South", 2]]` in each frame. Keep units consistent. Zero is the common baseline.
 - For a plot, put `"axes": ["Time", "Distance"]` at the top level. In each frame give one or two named series, for example `"series": [{"name": "Trip", "type": "line", "points": [[0,0],[1,3]]}]`. Use `line` for ordered coordinates or `dots` for observations. The scales stay fixed and a table exposes the values.
+- For a changing table set `"columns": ["Time","Reading"]` and give each frame `"rows": [["Noon", -20], ["6 pm", 5]]` with a string or number in each cell. A changed cell is highlighted. Explain the change in words as well.
+- For a timeline set `"measure":"min"` and give each frame a sequence such as `"events":[["Prep",2],["Steam",5]]`. Durations must be positive. Equal durations take up the same space across frames.
+
+To compare two inputs independently, add a `compare` label such as `"Oven temperature"`. Give every frame a `setting` such as `"180 °C"` or `"200 °C"`. Repeat the same slider labels in the same order for each setting, for example 10, 15 and 20 minutes. Changing temperature leaves the time and chart scales fixed. The first setting in the file is the default.
+
+Add a plain-text `goal` when the learner can aim for a particular result. Set `hit` to true or false on every frame with at least one of each. List every acceptable setting. Explain a miss without spoiling the search. These experiments are ungraded.
 
 Verify the first and last frames and at least one intermediate case. Use a small table and a hint instead of an interactive example when nothing meaningful changes.
 

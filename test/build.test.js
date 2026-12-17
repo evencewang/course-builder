@@ -25,8 +25,75 @@ test("the example is current and the Anki export contains a tagged line per card
   assert.equal(rows.length, 4)
   assert.ok(rows.every(r => r.split("\t").length === 3 && r.includes("clear-instructions::")))
   const units = readCourse("example").units
-  assert.match(units[1].lesson, /data-go="0"/)
+  assert.match(units[1].pages[0].html, /data-go="0"[^>]*data-lesson="handoff"/)
+  assert.equal(units.flatMap(u => u.pages).length, 4)
+  assert.equal(units.flatMap(u => u.pages.flatMap(p => p.checks)).length, 8)
   assert.equal(units[1].visual.frames.length,3)
+})
+
+test("lesson content, checks, visual controls and optional sources remain separate", t => {
+  const {dir,write,quiz} = fixture(t)
+  const q = quiz.questions[0]
+  const table = {title:"Steps",prompt:"Guess",control:"Time",hint:"Count",columns:["Time","Total"],
+    frames:[{label:"one",rows:[["start",0]],reading:"none",reason:"new"},
+            {label:"two",rows:[["end",2]],reading:"two",reason:"restocked"}]}
+  const block = (tag, data) => "```"+tag+"\n"+JSON.stringify(data)+"\n```"
+  const unit = `# Chapter\n\n## [intro] Safe <page>\n\nTry it.\n\n${block("check",q)}\n\n${block("explore",table)}
+\n## [again] Count\n\n[Back](unit.md#intro)\n\n${block("check",{...q,prompt:"Which count?"})}
+\n## Optional sources\n\n[Optional](https://example.org)`
+  write("unit.md",unit)
+  const built=readCourse(dir).units[0]
+  assert.deepEqual(built.pages.map(p => p.id),["intro","again"])
+  assert.match(built.pages[0].html,/data-check="0"/)
+  assert.match(built.pages[0].html,/data-explore="0"/)
+  assert.doesNotMatch(built.pages[0].html,/example\.org|1\.5/)
+  assert.match(built.sources,/example\.org/)
+  assert.notEqual(built.pages[0].checks[0].key,built.questions[0].key)
+  for (const [bad,match] of [
+    [unit.replace("#intro","#missing"),/Unknown lesson link/],
+    [unit.replace("[again]","[intro]"),/unique lesson ID/],
+    [unit.replace("Which count?",q.prompt),/repeats an inline/],
+    [unit.replace('["start",0]','["start"]'),/per column/],
+    [unit.replace(block("check",q),""),/every lesson/],
+    [unit.replace('{"prompt"', '{"bad"}'),/invalid JSON/],
+  ]) {
+    write("unit.md",bad)
+    assert.throws(() => readCourse(dir),match)
+  }
+})
+
+test("reject ambiguous tasks and broken challenge data", t => {
+  const {dir,write,unit,manifest} = fixture(t)
+  const base = {prompt:"Try",hint:"Notice",why:"Reason"}
+  const lesson = (q) => "## [start] Start\n\n```check\n" + JSON.stringify({...base,...q}) + "\n```"
+  for (const bad of [{order:["a","b","a"]},{pairs:[["a","x"],["b","x"]]},
+    {order:["a","b","c"],answer:0},{choices:["x","y"],answer:"x",feedback:["only one"]},
+    {pairs:[["a","x"],["b","y"]],choices:["x","y"]},{}]) {
+    write("unit.md",lesson(bad))
+    assert.throws(() => readCourse(dir))
+  }
+  unit.visual="time.json"
+  write("course.json",manifest)
+  write("unit.md",lesson({answer:1})+"\n\n<!-- visual -->")
+  const frame={label:"first",reading:"one",reason:"why",events:[["a",1]],hit:true}
+  const data={...base,title:"Time",control:"Step",goal:"Find it",measure:"s",frames:[frame,{...frame}]}
+  write("time.json",data)
+  assert.throws(()=>readCourse(dir),/goal/)
+  data.frames[1].hit=false
+  data.frames[1].events=[["a",0]]
+  write("time.json",data)
+  assert.throws(()=>readCourse(dir),/durations/)
+  data.frames[1].events=[["a",2]]
+  write("time.json",data)
+  assert.match(readCourse(dir).units[0].pages[0].html,/id="explorer"/)
+  data.compare = "Method"
+  data.frames[1].label = "second"
+  data.frames = ["bake","steam"].flatMap(setting => data.frames.map(f => ({...f,setting})))
+  write("time.json",data)
+  assert.equal(readCourse(dir).units[0].visual.frames.length,4)
+  data.frames.pop()
+  write("time.json",data)
+  assert.throws(() => readCourse(dir), /slider labels/)
 })
 
 test("math renders and text cannot break out of the embedded data", t => {

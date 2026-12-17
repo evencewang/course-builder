@@ -2,10 +2,12 @@
   "title": "Count who has to call",
   "prompt": "Three guests arrive at 5, 6 and 7 pm. The first has arrived. How many unnecessary calls will there be when the second arrives? What about the third?",
   "control": "Guests counted",
+  "goal": "Find the earliest point at which changing the sign has produced two extra calls.",
   "hint": "Draw one mark per phone call. Exactly 6 pm is still on time.",
   "frames": [
     {
       "label": "5 pm",
+      "hit": false,
       "bars": [
         [
           "Only after 6",
@@ -21,6 +23,7 @@
     },
     {
       "label": "5 and 6 pm",
+      "hit": true,
       "bars": [
         [
           "Only after 6",
@@ -36,6 +39,7 @@
     },
     {
       "label": "5, 6 and 7 pm",
+      "hit": false,
       "bars": [
         [
           "Only after 6",

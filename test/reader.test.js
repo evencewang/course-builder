@@ -1,7 +1,48 @@
 import test from "node:test"
 import assert from "node:assert/strict"
-import { caseStatus, dueCases, grade, restore, reviewQueue, schedule, score, submitCase } from "../reader/logic.js"
+import { caseStatus, checkReply, dueCases, grade, positions, restore, reviewQueue, schedule, score, shuffledIndices, solved, submitCase } from "../reader/logic.js"
 import { bounds, ticks } from "../reader/explorer.js"
+
+test("ordered checks, matched clues and numeric practice respond to the submitted step", () => {
+  const q = { key:"practice-1234abcd", order:["Pour","Bake","Cool"], hint:"Check the heat", why:"It sets." }
+  const m = { ...q, order:undefined, pairs:[["east","right"],["west","left"],["north","up"]] }
+  for (const prompt of [q,m]) {
+    const order=shuffledIndices(prompt)
+    assert.deepEqual(order, shuffledIndices(prompt))
+    assert.notDeepEqual(order,[0,1,2])
+    assert.deepEqual(order.toSorted(),[0,1,2])
+    assert.throws(()=>checkReply(prompt,"0,1"))
+    assert.throws(()=>checkReply(prompt,"0,1,1"))
+    assert.throws(()=>checkReply(prompt,"0,1,5"))
+    assert.throws(()=>checkReply(prompt,",1,2"))
+    assert.equal(checkReply(prompt,"0,1,2").correct,true)
+  }
+  assert.deepEqual(positions(m,"2,-1,-1"),[2,-1,-1])
+  assert.deepEqual(positions(q,"2,0"),[2,0])
+  assert.match(checkReply(q,"0,2,1").cue,/step 2/)
+  assert.match(checkReply(m,"0,2,1").cue,/west/)
+  assert.equal(checkReply({answer:0.75},"3/4").correct,true)
+  assert.equal(checkReply({choices:["x","y"],answer:"y",feedback:["why x?","yes"]},"x").cue,"why x?")
+})
+
+test("practice persists across backup and restore without affecting grades or scheduled reviews", () => {
+  const q={key:"practice-abcdefgh",answer:3}
+  const page={id:"p1",checks:[q]}
+  const unit={id:"ch",pages:[page],questions:[{key:"a"}],cards:[{key:"f"}]}
+  const course={id:"example",units:[unit]}
+  const log={answers:{},hints:{},drafts:{"notes-p1":"my notes"},lessonId:"p1"}
+  const state={course:course.id,version:1,reviews:{},logs:{"unit-ch":log}}
+  const original=score(unit,log)
+  log.answers[q.key]=[{reply:"1",help:false,correct:false}]
+  assert.equal(solved(page,log),0)
+  log.answers[q.key].push({reply:"6/2",help:true,correct:true})
+  assert.equal(solved(page,log),1)
+  assert.deepEqual(score(unit,log),original)
+  assert.deepEqual(reviewQueue(course,state,0),[])
+  assert.deepEqual(restore(course,JSON.stringify(state)),state)
+  log.answers[q.key][1].reply="2"
+  assert.throws(()=>restore(course,JSON.stringify(state)))
+})
 
 test("grade a decimal, typed minus, fraction and choice without evaluating input", () => {
   assert.equal(grade({ answer: -0.75 }, "−3 / 4"), true)
@@ -68,6 +109,7 @@ test("all settings share a nondegenerate range and readable axis labels", () => 
   assert.deepEqual(bounds([{series:[{points:[[1,4],[2,10]]}]}]), {x:[1,2],y:[0,10]})
   assert.deepEqual(ticks(2020,2024).map(t => t[1]),[2020,2021,2022,2023,2024])
   assert.deepEqual(ticks(0,3).map(t => t[1]),[0,1,2,3])
+  assert.deepEqual(ticks(0,11).map(t => t[1]),[0,2.75,5.5,8.25,11])
 })
 
 test("a quiz retry and old evidence cannot substitute for a new case or its later check", () => {

@@ -13,6 +13,47 @@ export function grade(question, reply) {
   return Math.abs(value - question.answer) <= (question.tolerance ?? 0) + rounding
 }
 
+// A check keeps its layout on reload, including a partially completed matching task.
+export function shuffledIndices(q) {
+  let seed = parseInt(q.key.slice(-8), 16)
+  const indices = (q.order ?? q.pairs).map((_, i) => i)
+  for (let i = indices.length - 1; i > 0; i--) {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
+    const j = Math.floor(seed / 2 ** 32 * (i + 1))
+    const tmp = indices[i]
+    indices[i] = indices[j]
+    indices[j] = tmp
+  }
+  if (indices.every((v, i) => v === i)) indices.push(indices.shift())
+  return indices
+}
+
+export function positions(q, reply) {
+  const n = (q.order ?? q.pairs).length
+  const parts = reply ? reply.split(",").map(s => /^-?\d+$/.test(s) ? Number(s) : NaN) : []
+  const valid = parts.every(i => Number.isInteger(i) && i >= (q.pairs ? -1 : 0) && i < n)
+  if (q.pairs) return valid && parts.length === n ? parts : Array(n).fill(-1)
+  return valid && new Set(parts).size === parts.length ? parts : []
+}
+
+export function checkReply(q, reply) {
+  if (!q.order && !q.pairs) {
+    const correct = grade(q, reply)
+    return { correct, cue: q.feedback?.[q.choices.indexOf(reply)] ?? q.hint }
+  }
+  const parts = positions(q, reply)
+  if (q.order && parts.length !== q.order.length) throw new Error("Place every step before checking.")
+  if (q.pairs && parts.includes(-1)) throw new Error("Choose a match for each row.")
+  if (new Set(parts).size !== parts.length) throw new Error("Use each option only once.")
+  const wrong = parts.findIndex((v, i) => v !== i)
+  const cue = q.pairs ? `Look again at “${q.pairs[wrong]?.[0]}”.` : `Start with step ${wrong + 1}.`
+  return { correct: wrong === -1, cue: wrong === -1 ? q.why : cue + " " + q.hint }
+}
+
+export function solved(page, log) {
+  return page.checks.filter(q => log.answers?.[q.key]?.some(a => a.correct)).length
+}
+
 export function caseStatus(unit, log) {
   if (!unit.cases) return {}
   const [first, later] = unit.cases.map(c => log.cases?.[c.key])
@@ -84,7 +125,7 @@ export function restore(course, raw) {
   for (const log of Object.values(data.logs)) {
     check(object(log) && object(log.answers) && object(log.drafts) && object(log.hints))
     check([undefined, "", "steps", "choice", "recall", "translation"].includes(log.barrier))
-    for (const field of ["notes", "evidence", "project", "exam"]) {
+    for (const field of ["notes", "evidence", "project", "exam", "lessonId"]) {
       check(log[field] === undefined || typeof log[field] === "string")
     }
     for (const field of ["submitted", "checked"]) {
@@ -118,6 +159,13 @@ export function restore(course, raw) {
   }
   for (const unit of course.units ?? []) {
     const log = data.logs["unit-" + unit.id] ?? {}
+    for (const page of unit.pages ?? []) {
+      for (const q of page.checks) {
+        for (const a of log.answers?.[q.key] ?? []) {
+          check(checkReply(q, a.reply).correct === a.correct)
+        }
+      }
+    }
     const { later, due } = caseStatus(unit, log)
     if (later?.submittedAt) check(due && later.submittedAt >= due)
     for (const c of unit.cases ?? []) {

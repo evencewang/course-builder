@@ -1,0 +1,177 @@
+:root {
+  color-scheme: light;
+  --ink: #152925;
+  --muted: #50655e;
+  --rule: #d4e0dc;
+  --accent: #00634f;
+  --wash: #e8f4ef;
+  --paper: #f4f8f6;
+  font: 16px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: var(--ink);
+  background: white;
+}
+* { box-sizing: border-box }
+body, h1, h2, h3, p { margin: 0 }
+body, button, textarea { overflow-wrap: anywhere }
+button, textarea, input, select { font: inherit; color: inherit }
+button, summary, select { cursor: pointer }
+button, select {
+  background: white;
+  border: 1px solid #b4c7c0;
+  border-radius: 7px;
+  padding: 9px 15px;
+  font-size: .91rem;
+  font-weight: 550;
+  line-height: 1.4;
+  min-height: 42px;
+}
+button:hover, button:focus-visible, .choice:hover { color: var(--accent); background: var(--wash) }
+:focus-visible { outline: 3px solid #1e8e79; outline-offset: 3px }
+main:focus { outline: none }
+.primary { background: var(--accent); color: white; border-color: var(--accent) }
+.primary:hover, .primary:focus-visible { background: #004638; color: white }
+a, .text, summary { color: var(--accent); text-underline-offset: 3px }
+.text, .quiet { padding: 3px 0; background: transparent; border: 0; min-height: 36px }
+.text { text-decoration: underline; text-align: left }
+.skip, .sr { position: absolute; left: -9999px }
+.skip:focus { left: 10px; top: 10px; z-index: 10; background: white; padding: 1rem }
+.shell { display: grid; grid-template-columns: clamp(265px, 24vw, 340px) minmax(0, 1fr) }
+#rail {
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+  padding: 30px 22px;
+  background: var(--paper);
+  border-right: 1px solid var(--rule);
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+}
+.brand { display: flex; gap: 10px; align-items: center; font-size: .92rem; font-weight: 650; color: var(--accent) }
+.brand span { width: 20px; height: 22px; background: repeating-linear-gradient(90deg, var(--accent) 0 5px, transparent 5px 7px); transform: skew(-12deg) }
+#title { font-size: 1.32rem; letter-spacing: -.04em; margin: 28px 0 5px }
+#pace, #meter, .muted, #location, footer, .alert { color: var(--muted); font-size: .88rem }
+#meter { margin: 18px 0 24px }
+progress { display: block; appearance: none; height: 6px; width: 100%; border: none; border-radius: 4px; background: var(--rule); margin-bottom: 6px }
+progress::-webkit-progress-bar { background: var(--rule); border-radius: 4px }
+progress::-webkit-progress-value { background: var(--accent); border-radius: 4px }
+progress::-moz-progress-bar { background: var(--accent) }
+#contents { overflow-y: auto; margin: 0 -8px; padding: 5px 8px; min-height: 180px }
+#contents h3 { font-size: .82rem; font-weight: 650; margin: 24px 0 8px 10px; color: var(--muted) }
+#contents button {
+  display: flex; align-items: baseline; gap: 12px; font-size: .9rem; text-align: left;
+  width: 100%; background: transparent; border: 0; font-weight: 450; padding: 10px;
+}
+#contents button span { font-size: .8rem; color: var(--muted); font-variant-numeric: tabular-nums; flex: 0 0 1.25rem }
+#contents button:hover { background: #e7efeb }
+#contents button[aria-current] { color: #004f40; font-weight: 650; background: #d8ebe3 }
+header { min-height: 74px; border-bottom: 1px solid var(--rule); padding: 14px 5%; display: flex; align-items: center; gap: 12px }
+#location { margin-right: auto; font-weight: 550 }
+#menu { display: none }
+#desk { min-height: 100dvh; display: flex; flex-direction: column; min-width: 0 }
+main, footer, .alert { width: min(86%, 775px); margin-inline: auto }
+main { padding: clamp(24px, 4vw, 62px) 0; flex: 1; min-width: 0 }
+footer { padding: 28px 0; font-size: .8rem; border-top: 1px solid var(--rule) }
+h1, .prompt { font-family: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif; font-weight: 580; text-wrap: balance }
+h1 { font-size: clamp(2rem, 4.2vw, 3.2rem); line-height: 1.12; letter-spacing: -.034em; margin-bottom: 24px }
+h2, h3 { line-height: 1.28; letter-spacing: -.022em; margin: 1.6em 0 .55em }
+h2 { font-size: 1.52rem }
+h3 { font-size: 1.05rem }
+p { margin: 0 0 1em }
+.goal, .opening p { font-size: 1.08rem }
+.prompt { font-size: clamp(1.45rem, 3vw, 1.95rem); margin: 20px 0 28px }
+article { font-size: 1.075rem; line-height: 1.75; margin: 34px 0 }
+article h1 { font-size: 1.95rem; margin-top: 1.25em }
+article img { max-width: 100%; height: auto }
+ol, ul { padding-left: 1.35em }
+li { padding-left: .25em; margin-bottom: .9em }
+li::marker { color: var(--accent); font-weight: 600 }
+table { display: block; overflow: auto; font-size: .95rem; border-collapse: collapse; margin-bottom: 1.5em; font-variant-numeric: tabular-nums }
+th, td { padding: 8px 14px; border-bottom: 1px solid var(--rule) }
+th { background: var(--paper) }
+code { font: .9em/1.5 ui-monospace, "SFMono-Regular", Consolas, monospace; color: #164c40; background: var(--paper); padding: 2px 4px; border-radius: 4px }
+pre { overflow-x: auto; background: var(--paper); padding: 18px 20px; border: 1px solid var(--rule); border-radius: 8px; font-size: .99rem; line-height: 1.45 }
+pre code { padding: 0 }
+blockquote { margin-left: 0; border-left: 3px solid var(--accent); padding-left: 20px }
+.katex-display, math[display="block"] { display: block; max-width: 100%; overflow-x: auto; padding-block: .35rem }
+.katex { display: inline-block; max-width: 100%; overflow-x: auto; vertical-align: middle; padding-block: 2px }
+math { font-size: 1.12em }
+.tabs, .actions, .picker { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 22px 0 }
+.tabs { gap: 8px 24px; border-bottom: 1px solid var(--rule); margin: 0 0 28px }
+.tabs button { border: none; padding: 8px 0 12px; color: var(--muted); border-radius: 0; border-bottom: 3px solid transparent }
+.tabs button[aria-current] { border-bottom-color: var(--accent); color: var(--accent) }
+.opening { background: var(--wash); padding: 20px 26px; border-radius: 10px; margin: 18px 0 24px }
+.opening h2:first-child, .opening h1:first-child { margin-top: 0 }
+.opening h2:first-child { font-size: 1.05rem; color: var(--accent) }
+.opening p:last-child { margin-bottom: 0 }
+details { margin: 14px 0 }
+summary { font-size: .96rem; font-weight: 600; padding: 5px 0 }
+.lab { border-bottom: 1px solid var(--rule); padding: 0 0 12px }
+.picker button { padding: 0; min-width: 42px; font-variant-numeric: tabular-nums }
+.picker .Correct { background: var(--wash); color: var(--accent) }
+.picker .Assisted, .picker .Retry { border-style: dashed; border-width: 2px }
+.picker [aria-current] { outline: 2px solid var(--accent); outline-offset: 2px }
+label { display: block; font-weight: 570; margin: 12px 0 6px }
+input:not([type=radio],[type=checkbox],[type=file]), textarea, select { background: white; border-radius: 7px; width: 100%; padding: 11px; border: 1px solid #819b91; margin: 0 0 14px; font-size: 1rem }
+textarea { resize: vertical }
+input[type=radio], input[type=checkbox] { accent-color: var(--accent); flex-shrink: 0; width: 18px; height: 18px; margin: 3px 0 0 }
+fieldset { border: 0; margin: 0; padding: 0; min-width: 0 }
+.choice { display: flex; align-items: flex-start; gap: 12px; border-radius: 8px; border: 1px solid var(--rule); padding: 15px; font-weight: 450; cursor: pointer }
+.choice:has(:checked) { border-color: var(--accent); background: var(--wash) }
+.preserve { white-space: pre-wrap }
+.alert, #error, #status { color: #9b391b; font-weight: 560; margin-top: 12px }
+dialog { width: min(94%, 580px); padding: 28px; border: 0; border-radius: 16px; color: var(--ink) }
+dialog::backdrop { background: #0d201d69 }
+dialog h2 { margin: 0 0 24px }
+dialog form[method] { float: right }
+#explorer { border-block: 1px solid var(--rule); margin: 32px 0; padding: 15px 0 6px; font-size: 1rem; line-height: 1.55 }
+#explorer h2 { margin-top: .4em }
+#plot { background: var(--paper); padding: 16px 20px; border-radius: 10px; margin: 16px 0 }
+#plot svg { display: block; width: 100%; max-height: 440px; font-size: 16px; font-variant-numeric: tabular-nums; fill: var(--ink) }
+#plot details { margin: 4px 0 0; max-height: 18rem; overflow: auto }
+#plot summary, .axis, .legend { font-size: .88rem }
+.axis { margin: 0; font-weight: 580 }
+.legend { display: flex; justify-content: center; flex-wrap: wrap; gap: 16px; margin-top: 12px }
+.centered { text-align: center }
+.s0 { color: var(--accent) }
+.s1 { color: #473962 }
+.slider, .bars .row { display: grid; align-items: center; gap: 12px }
+.slider { grid-template-columns: 46px minmax(0, 1fr) 46px; margin-bottom: 14px }
+.slider input { width: 100%; accent-color: var(--accent); margin: 0; cursor: pointer }
+.slider button { font-size: 1.1rem; padding: 0 }
+button:disabled { opacity: .45; cursor: default }
+#stepLabel { float: right; color: var(--accent); font-variant-numeric: tabular-nums }
+#reading { font-weight: 650; margin-bottom: .35em; font-variant-numeric: tabular-nums }
+.bars { display: grid; gap: 12px; font-size: .94rem }
+.bars .row { grid-template-columns: minmax(78px, 28%) minmax(0, 1fr) minmax(55px, auto); font-variant-numeric: tabular-nums }
+.row strong { text-align: right }
+.bars .row div { position: relative; background: #dce9e4; height: 14px }
+.bars b, .bars i { position: absolute; height: 100%; background: var(--accent) }
+.bars i { width: 1px; background: var(--ink) }
+@media (max-width: 860px) {
+  .shell { display: block }
+  #rail { display: none; position: fixed; left: 0; top: 70px; height: calc(100dvh - 70px); width: 100%; z-index: 2 }
+  .expanded #rail { display: flex }
+  .expanded { overflow: hidden }
+  .expanded header { position: fixed; top: 0; width: 100%; z-index: 3; background: white }
+  #menu { display: block; margin-right: auto }
+  #location { display: none }
+  main, footer, .alert { width: calc(100% - 36px) }
+  header { gap: 7px; padding: 12px 14px; min-height: 70px }
+  header button { padding: 8px; font-size: .84rem }
+  .opening { padding: 18px }
+  .tabs { gap: 4px 16px }
+  .tabs button { font-size: .87rem }
+  article { font-size: 1.01rem }
+  th, td { padding: 7px 10px }
+}
+@media (max-width: 540px) {
+  #plot { padding: 14px 8px }
+  #plot svg { font-size: 21px }
+}
+@media print {
+  .shell { display: block }
+  #rail, header, .tabs, .actions, button, footer { display: none }
+  main { width: 100% }
+  pre { white-space: pre-wrap }
+}

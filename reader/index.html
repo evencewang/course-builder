@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Course Builder</title>
+<style><!--STYLE--></style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to lesson</a>
+<div class="shell">
+  <aside id="rail">
+    <div class="brand"><span aria-hidden="true"></span>Course Builder</div>
+    <h2 id="title"></h2>
+    <div id="pace"></div>
+    <div id="meter"></div>
+    <nav id="contents" aria-label="Course contents"></nav>
+  </aside>
+  <div id="desk">
+    <header>
+      <button id="menu" aria-controls="rail" aria-expanded="false">Contents</button>
+      <span id="location"></span>
+      <button id="review"></button>
+      <button id="tools">Study tools</button>
+    </header>
+    <p id="warning" class="alert" role="alert" hidden></p>
+    <main id="main" tabindex="-1"></main>
+    <footer>Course Builder · <a href="https://polyformproject.org/licenses/noncommercial/1.0.0.txt" target="_blank" rel="noopener noreferrer">PolyForm Noncommercial 1.0.0</a></footer>
+  </div>
+</div>
+<dialog id="panel" aria-labelledby="panelTitle">
+  <form method="dialog"><button class="quiet">Close</button></form>
+  <h2 id="panelTitle"></h2>
+  <div id="panelBody"></div>
+</dialog>
+<noscript>Enable JavaScript to open this offline reader. The course folder also contains the source lessons in Markdown.</noscript>
+<script type="application/json" id="course"><!--DATA--></script>
+<script type="module">
+<!--LOGIC-->
+<!--APP-->
+</script>
+</body>
+</html>

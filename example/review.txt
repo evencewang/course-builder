@@ -1,0 +1,7 @@
+#separator:Tab
+#html:false
+#tags column:3
+[clear-instructions actors] How can you check whether an instruction names the actor?	Ask who would act after reading it. An imperative can address the reader directly.	clear-instructions::actors
+[clear-instructions actors] When might naming an actor hurt accuracy?	When their identity is unknown and naming them would be guesswork.	clear-instructions::actors
+[clear-instructions conditions] How can you test an instruction with an exception?	Try a reader on each side of the condition, then test the boundary.	clear-instructions::conditions
+[clear-instructions conditions] What can a shorter notice accidentally change?	Who acts, what they do, the deadline or an exception.	clear-instructions::conditions

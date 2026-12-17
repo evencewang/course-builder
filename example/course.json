@@ -1,0 +1,29 @@
+{
+  "id": "clear-instructions",
+  "title": "Writing clear instructions",
+  "goal": "Turn an ambiguous notice into instructions someone can follow, then test your revision against the original facts.",
+  "pace": "Two 45-minute sessions",
+  "guide": "guide.md",
+  "units": [
+    {
+      "id": "actors",
+      "title": "Who needs to do what?",
+      "section": "Editing for action",
+      "opening": "“Badges must be returned by noon.” Who returns the badge, and where? Which details can you safely infer?",
+      "lesson": "actors.md",
+      "quiz": "actors.json"
+    },
+    {
+      "id": "conditions",
+      "title": "What must survive a rewrite?",
+      "section": "Editing for action",
+      "opening": "A notice says “Email only if you need a locker.” Would “Email to confirm your place” send the same people to their inboxes?",
+      "lesson": "conditions.md",
+      "visual": "arrivals.json",
+      "quiz": "conditions.json",
+      "project": "project.md",
+      "exam": "test.md",
+      "key": "key.md"
+    }
+  ]
+}

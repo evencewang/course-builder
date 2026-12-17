@@ -1,0 +1,35 @@
+{
+  "questions": [
+    {
+      "prompt": "A sign addresses departing cyclists. Staff accept keys at the gate. Which line makes the handoff clear?",
+      "choices": [
+        "Keys are collected at departure.",
+        "Return your key to staff at the gate.",
+        "Leave your key on the desk."
+      ],
+      "answer": "Return your key to staff at the gate.",
+      "hint": "Find the only line that names the recipient and the confirmed location.",
+      "why": "The command addresses the cyclist and identifies both staff and gate. A desk was never confirmed."
+    },
+    {
+      "prompt": "The sender writes “A decision was made to close the room.” You only know it is closed. What could you tell a visitor, and what would you still need to ask?",
+      "hint": "Separate what matters now from an unknown detail about reopening.",
+      "why": "“The room is closed” gives the confirmed status. Ask the organizer when it will reopen or where visitors should go. Credit a clear status, a useful question and no invented detail."
+    },
+    {
+      "prompt": "Rewrite “Completion of the form is required before check-in.” Address the guest directly and preserve the timing.",
+      "hint": "Start with the verb inside the noun completion.",
+      "why": "“Complete the form before check-in.” Accept equivalent wording with a clear action, the form, and the deadline."
+    }
+  ],
+  "cards": [
+    [
+      "How can you check whether an instruction names the actor?",
+      "Ask who would act after reading it. An imperative can address the reader directly."
+    ],
+    [
+      "When might naming an actor hurt accuracy?",
+      "When their identity is unknown and naming them would be guesswork."
+    ]
+  ]
+}

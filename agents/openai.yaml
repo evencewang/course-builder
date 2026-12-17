@@ -1,0 +1,4 @@
+interface:
+  display_name: "Course Builder"
+  short_description: "Build a course and coach practice at your chosen depth"
+  default_prompt: "Use $course-builder to build a course for my goal and coach me through the first exercise."

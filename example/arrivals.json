@@ -1,0 +1,53 @@
+{
+  "title": "Count who has to call",
+  "prompt": "Three guests arrive at 5, 6 and 7 pm. The first has arrived. How many unnecessary calls will there be when the second arrives? What about the third?",
+  "control": "Guests counted",
+  "hint": "Draw one mark per phone call. Exactly 6 pm is still on time.",
+  "frames": [
+    {
+      "label": "5 pm",
+      "bars": [
+        [
+          "Only after 6",
+          0
+        ],
+        [
+          "Everyone",
+          1
+        ]
+      ],
+      "reading": "One early arrival, one unnecessary call.",
+      "reason": "The new wording changes the action for the very first guest."
+    },
+    {
+      "label": "5 and 6 pm",
+      "bars": [
+        [
+          "Only after 6",
+          0
+        ],
+        [
+          "Everyone",
+          2
+        ]
+      ],
+      "reading": "Two arrivals, two unnecessary calls.",
+      "reason": "Exactly 6 pm still falls outside the original condition."
+    },
+    {
+      "label": "5, 6 and 7 pm",
+      "bars": [
+        [
+          "Only after 6",
+          1
+        ],
+        [
+          "Everyone",
+          3
+        ]
+      ],
+      "reading": "Three arrivals, two unnecessary calls.",
+      "reason": "The 7 pm guest calls either way. The extra work comes entirely from earlier arrivals."
+    }
+  ]
+}

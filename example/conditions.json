@@ -1,0 +1,36 @@
+{
+  "questions": [
+    {
+      "prompt": "A room closes to new arrivals after 4 pm. Of 3:30, 4:00, 4:01 and 4:30 pm, how many arrivals are too late?",
+      "answer": 2,
+      "hint": "Test the boundary separately.",
+      "why": "Exactly 4 pm is allowed. Only 4:01 and 4:30 are after the cutoff."
+    },
+    {
+      "prompt": "“Only guests who need a chair should register.” Which edit preserves who registers?",
+      "choices": [
+        "Register to attend.",
+        "Register if you want a chair or a table.",
+        "If you need a chair, register. Otherwise skip registration."
+      ],
+      "answer": "If you need a chair, register. Otherwise skip registration.",
+      "hint": "Invent one guest who will stand.",
+      "why": "The other versions change the set of people who register."
+    },
+    {
+      "prompt": "Give two cases that expose the error in changing “Before Friday” to “By the end of Friday”.",
+      "hint": "Use one time both versions allow and one on the disputed day.",
+      "why": "Thursday noon qualifies for both. Friday noon qualifies only for the revision. Credit two cases with the comparison, including a case that exposes the change."
+    }
+  ],
+  "cards": [
+    [
+      "How can you test an instruction with an exception?",
+      "Try a reader on each side of the condition, then test the boundary."
+    ],
+    [
+      "What can a shorter notice accidentally change?",
+      "Who acts, what they do, the deadline or an exception."
+    ]
+  ]
+}

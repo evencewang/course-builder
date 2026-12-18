@@ -2,6 +2,23 @@ import test from "node:test"
 import assert from "node:assert/strict"
 import { caseStatus, checkReply, dueCases, grade, positions, restore, reviewQueue, schedule, score, shuffledIndices, solved, submitCase } from "../reader/logic.js"
 import { bounds, ticks } from "../reader/explorer.js"
+import { coursePlace } from "../reader/library.js"
+
+test("library distinguishes a new course, a saved lesson, assessment work and the guide", () => {
+  const course = {units:[{id:"a",title:"First"},{id:"b",title:"Second",pages:[{id:"x",title:"Learn"},{id:"y",title:"Try"}]}]}
+  const state = {logs:{"unit-b":{lessonId:"y"}}}
+  assert.equal(coursePlace(course,state),"")
+  state.current = "b"
+  assert.equal(coursePlace(course,state),"Unit 2, lesson 2 · Try")
+  state.logs["unit-b"].lessonId = "retired"
+  assert.equal(coursePlace(course,state),"Unit 2, lesson 1 · Learn")
+  state.current = "a"
+  assert.equal(coursePlace(course,state),"Unit 1 · First")
+  state.view = "quiz"
+  assert.equal(coursePlace(course,state),"Unit 1 · Quiz")
+  state.view = "guide"
+  assert.equal(coursePlace(course,state),"Course guide")
+})
 
 test("ordered checks, matched clues and numeric practice respond to the submitted step", () => {
   const q = { key:"practice-1234abcd", order:["Pour","Bake","Cool"], hint:"Check the heat", why:"It sets." }

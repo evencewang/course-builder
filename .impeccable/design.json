@@ -1,0 +1,279 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-18T16:40:18.098Z",
+  "title": "Study",
+  "extensions": {
+    "colorMeta": {
+      "page": {
+        "role": "neutral",
+        "displayName": "Charcoal",
+        "tonalRamp": ["oklch(15% .006 155)", "oklch(27% .006 155)", "oklch(38% .006 155)", "oklch(50% .006 155)", "oklch(61% .006 155)", "oklch(73% .006 155)", "oklch(84% .006 155)", "oklch(95% .006 155)"]
+      },
+      "page-light": {
+        "role": "neutral",
+        "displayName": "Warm paper (light)",
+        "tonalRamp": ["oklch(15% .008 95)", "oklch(27% .008 95)", "oklch(38% .008 95)", "oklch(50% .008 95)", "oklch(61% .008 95)", "oklch(73% .008 95)", "oklch(84% .008 95)", "oklch(95% .008 95)"]
+      },
+      "rail": {
+        "role": "neutral",
+        "displayName": "Contents",
+        "tonalRamp": ["oklch(15% .006 155)", "oklch(27% .006 155)", "oklch(38% .006 155)", "oklch(50% .006 155)", "oklch(61% .006 155)", "oklch(73% .006 155)", "oklch(84% .006 155)", "oklch(95% .006 155)"]
+      },
+      "rail-light": {
+        "role": "neutral",
+        "displayName": "Contents (light)",
+        "tonalRamp": ["oklch(15% .009 112)", "oklch(27% .009 112)", "oklch(38% .009 112)", "oklch(50% .009 112)", "oklch(61% .009 112)", "oklch(73% .009 112)", "oklch(84% .009 112)", "oklch(95% .009 112)"]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "tonalRamp": ["oklch(15% .008 150)", "oklch(27% .008 150)", "oklch(38% .008 150)", "oklch(50% .008 150)", "oklch(61% .008 150)", "oklch(73% .008 150)", "oklch(84% .008 150)", "oklch(95% .008 150)"]
+      },
+      "paper-light": {
+        "role": "neutral",
+        "displayName": "Paper (light)",
+        "tonalRamp": ["oklch(15% .010 105)", "oklch(27% .010 105)", "oklch(38% .010 105)", "oklch(50% .010 105)", "oklch(61% .010 105)", "oklch(73% .010 105)", "oklch(84% .010 105)", "oklch(95% .010 105)"]
+      },
+      "field": {
+        "role": "neutral",
+        "displayName": "Field",
+        "tonalRamp": ["oklch(15% .006 155)", "oklch(27% .006 155)", "oklch(38% .006 155)", "oklch(50% .006 155)", "oklch(61% .006 155)", "oklch(73% .006 155)", "oklch(84% .006 155)", "oklch(95% .006 155)"]
+      },
+      "field-light": {
+        "role": "neutral",
+        "displayName": "Field (light)",
+        "tonalRamp": ["oklch(15% .005 95)", "oklch(27% .005 95)", "oklch(38% .005 95)", "oklch(50% .005 95)", "oklch(61% .005 95)", "oklch(73% .005 95)", "oklch(84% .005 95)", "oklch(95% .005 95)"]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Soft ivory",
+        "tonalRamp": ["oklch(15% .016 90)", "oklch(27% .016 90)", "oklch(38% .016 90)", "oklch(50% .016 90)", "oklch(61% .016 90)", "oklch(73% .016 90)", "oklch(84% .016 90)", "oklch(95% .016 90)"]
+      },
+      "ink-light": {
+        "role": "neutral",
+        "displayName": "Dark ink (light)",
+        "tonalRamp": ["oklch(15% .012 156)", "oklch(27% .012 156)", "oklch(38% .012 156)", "oklch(50% .012 156)", "oklch(61% .012 156)", "oklch(73% .012 156)", "oklch(84% .012 156)", "oklch(95% .012 156)"]
+      },
+      "heading": {
+        "role": "neutral",
+        "displayName": "Heading",
+        "tonalRamp": ["oklch(15% .015 90)", "oklch(27% .015 90)", "oklch(38% .015 90)", "oklch(50% .015 90)", "oklch(61% .015 90)", "oklch(73% .015 90)", "oklch(84% .015 90)", "oklch(95% .015 90)"]
+      },
+      "heading-light": {
+        "role": "neutral",
+        "displayName": "Heading (light)",
+        "tonalRamp": ["oklch(15% .014 155)", "oklch(27% .014 155)", "oklch(38% .014 155)", "oklch(50% .014 155)", "oklch(61% .014 155)", "oklch(73% .014 155)", "oklch(84% .014 155)", "oklch(95% .014 155)"]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Muted",
+        "tonalRamp": ["oklch(15% .013 110)", "oklch(27% .013 110)", "oklch(38% .013 110)", "oklch(50% .013 110)", "oklch(61% .013 110)", "oklch(73% .013 110)", "oklch(84% .013 110)", "oklch(95% .013 110)"]
+      },
+      "muted-light": {
+        "role": "neutral",
+        "displayName": "Muted (light)",
+        "tonalRamp": ["oklch(15% .016 155)", "oklch(27% .016 155)", "oklch(38% .016 155)", "oklch(50% .016 155)", "oklch(61% .016 155)", "oklch(73% .016 155)", "oklch(84% .016 155)", "oklch(95% .016 155)"]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Rule",
+        "tonalRamp": ["oklch(15% .009 140)", "oklch(27% .009 140)", "oklch(38% .009 140)", "oklch(50% .009 140)", "oklch(61% .009 140)", "oklch(73% .009 140)", "oklch(84% .009 140)", "oklch(95% .009 140)"]
+      },
+      "rule-light": {
+        "role": "neutral",
+        "displayName": "Rule (light)",
+        "tonalRamp": ["oklch(15% .012 125)", "oklch(27% .012 125)", "oklch(38% .012 125)", "oklch(50% .012 125)", "oklch(61% .012 125)", "oklch(73% .012 125)", "oklch(84% .012 125)", "oklch(95% .012 125)"]
+      },
+      "axis": {
+        "role": "neutral",
+        "displayName": "Axis",
+        "tonalRamp": ["oklch(15% .017 145)", "oklch(27% .017 145)", "oklch(38% .017 145)", "oklch(50% .017 145)", "oklch(61% .017 145)", "oklch(73% .017 145)", "oklch(84% .017 145)", "oklch(95% .017 145)"]
+      },
+      "axis-light": {
+        "role": "neutral",
+        "displayName": "Axis (light)",
+        "tonalRamp": ["oklch(15% .017 145)", "oklch(27% .017 145)", "oklch(38% .017 145)", "oklch(50% .017 145)", "oklch(61% .017 145)", "oklch(73% .017 145)", "oklch(84% .017 145)", "oklch(95% .017 145)"]
+      },
+      "accent": {
+        "role": "primary",
+        "displayName": "Muted green",
+        "tonalRamp": ["oklch(15% .068 152)", "oklch(27% .068 152)", "oklch(38% .068 152)", "oklch(50% .068 152)", "oklch(61% .068 152)", "oklch(73% .068 152)", "oklch(84% .068 152)", "oklch(95% .068 152)"]
+      },
+      "accent-light": {
+        "role": "primary",
+        "displayName": "Muted green (light)",
+        "tonalRamp": ["oklch(15% .071 158)", "oklch(27% .071 158)", "oklch(38% .071 158)", "oklch(50% .071 158)", "oklch(61% .071 158)", "oklch(73% .071 158)", "oklch(84% .071 158)", "oklch(95% .071 158)"]
+      },
+      "accent-hover": {
+        "role": "primary",
+        "displayName": "Accent hover",
+        "tonalRamp": ["oklch(15% .06 152)", "oklch(27% .06 152)", "oklch(38% .06 152)", "oklch(50% .06 152)", "oklch(61% .06 152)", "oklch(73% .06 152)", "oklch(84% .06 152)", "oklch(95% .06 152)"]
+      },
+      "accent-hover-light": {
+        "role": "primary",
+        "displayName": "Accent hover (light)",
+        "tonalRamp": ["oklch(15% .066 158)", "oklch(27% .066 158)", "oklch(38% .066 158)", "oklch(50% .066 158)", "oklch(61% .066 158)", "oklch(73% .066 158)", "oklch(84% .066 158)", "oklch(95% .066 158)"]
+      },
+      "on-accent": {
+        "role": "primary",
+        "displayName": "On accent",
+        "tonalRamp": ["oklch(15% .022 157)", "oklch(27% .022 157)", "oklch(38% .022 157)", "oklch(50% .022 157)", "oklch(61% .022 157)", "oklch(73% .022 157)", "oklch(84% .022 157)", "oklch(95% .022 157)"]
+      },
+      "on-accent-light": {
+        "role": "primary",
+        "displayName": "On accent (light)",
+        "tonalRamp": ["oklch(15% .006 95)", "oklch(27% .006 95)", "oklch(38% .006 95)", "oklch(50% .006 95)", "oklch(61% .006 95)", "oklch(73% .006 95)", "oklch(84% .006 95)", "oklch(95% .006 95)"]
+      },
+      "wash": {
+        "role": "primary",
+        "displayName": "Green wash",
+        "tonalRamp": ["oklch(15% .026 150)", "oklch(27% .026 150)", "oklch(38% .026 150)", "oklch(50% .026 150)", "oklch(61% .026 150)", "oklch(73% .026 150)", "oklch(84% .026 150)", "oklch(95% .026 150)"]
+      },
+      "wash-light": {
+        "role": "primary",
+        "displayName": "Green wash (light)",
+        "tonalRamp": ["oklch(15% .027 150)", "oklch(27% .027 150)", "oklch(38% .027 150)", "oklch(50% .027 150)", "oklch(61% .027 150)", "oklch(73% .027 150)", "oklch(84% .027 150)", "oklch(95% .027 150)"]
+      },
+      "series": {
+        "role": "secondary",
+        "displayName": "Blue",
+        "tonalRamp": ["oklch(15% .086 265)", "oklch(27% .086 265)", "oklch(38% .086 265)", "oklch(50% .086 265)", "oklch(61% .086 265)", "oklch(73% .086 265)", "oklch(84% .086 265)", "oklch(95% .086 265)"]
+      },
+      "series-light": {
+        "role": "secondary",
+        "displayName": "Blue (light)",
+        "tonalRamp": ["oklch(15% .095 265)", "oklch(27% .095 265)", "oklch(38% .095 265)", "oklch(50% .095 265)", "oklch(61% .095 265)", "oklch(73% .095 265)", "oklch(84% .095 265)", "oklch(95% .095 265)"]
+      },
+      "series-bg": {
+        "role": "secondary",
+        "displayName": "Series bg",
+        "tonalRamp": ["oklch(15% .038 265)", "oklch(27% .038 265)", "oklch(38% .038 265)", "oklch(50% .038 265)", "oklch(61% .038 265)", "oklch(73% .038 265)", "oklch(84% .038 265)", "oklch(95% .038 265)"]
+      },
+      "series-bg-light": {
+        "role": "secondary",
+        "displayName": "Series bg (light)",
+        "tonalRamp": ["oklch(15% .032 265)", "oklch(27% .032 265)", "oklch(38% .032 265)", "oklch(50% .032 265)", "oklch(61% .032 265)", "oklch(73% .032 265)", "oklch(84% .032 265)", "oklch(95% .032 265)"]
+      },
+      "ochre": {
+        "role": "secondary",
+        "displayName": "Ochre",
+        "tonalRamp": ["oklch(15% .091 80)", "oklch(27% .091 80)", "oklch(38% .091 80)", "oklch(50% .091 80)", "oklch(61% .091 80)", "oklch(73% .091 80)", "oklch(84% .091 80)", "oklch(95% .091 80)"]
+      },
+      "ochre-light": {
+        "role": "secondary",
+        "displayName": "Ochre (light)",
+        "tonalRamp": ["oklch(15% .085 62)", "oklch(27% .085 62)", "oklch(38% .085 62)", "oklch(50% .085 62)", "oklch(61% .085 62)", "oklch(73% .085 62)", "oklch(84% .085 62)", "oklch(95% .085 62)"]
+      },
+      "highlight": {
+        "role": "secondary",
+        "displayName": "Highlight",
+        "tonalRamp": ["oklch(15% .048 78)", "oklch(27% .048 78)", "oklch(38% .048 78)", "oklch(50% .048 78)", "oklch(61% .048 78)", "oklch(73% .048 78)", "oklch(84% .048 78)", "oklch(95% .048 78)"]
+      },
+      "highlight-light": {
+        "role": "secondary",
+        "displayName": "Highlight (light)",
+        "tonalRamp": ["oklch(15% .07 88)", "oklch(27% .07 88)", "oklch(38% .07 88)", "oklch(50% .07 88)", "oklch(61% .07 88)", "oklch(73% .07 88)", "oklch(84% .07 88)", "oklch(95% .07 88)"]
+      },
+      "issue": {
+        "role": "secondary",
+        "displayName": "Clay",
+        "tonalRamp": ["oklch(15% .108 37)", "oklch(27% .108 37)", "oklch(38% .108 37)", "oklch(50% .108 37)", "oklch(61% .108 37)", "oklch(73% .108 37)", "oklch(84% .108 37)", "oklch(95% .108 37)"]
+      },
+      "issue-light": {
+        "role": "secondary",
+        "displayName": "Clay (light)",
+        "tonalRamp": ["oklch(15% .138 34)", "oklch(27% .138 34)", "oklch(38% .138 34)", "oklch(50% .138 34)", "oklch(61% .138 34)", "oklch(73% .138 34)", "oklch(84% .138 34)", "oklch(95% .138 34)"]
+      }
+    },
+    "motion": [
+      {
+        "name": "acknowledge",
+        "value": "180ms cubic-bezier(.22,1,.36,1)",
+        "purpose": "Confirm a correct attempt when reduced motion is off."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "contents",
+        "value": "900px"
+      },
+      {
+        "name": "book",
+        "value": "640px"
+      },
+      {
+        "name": "toolbar",
+        "value": "400px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Check answer",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Submit a practice response.",
+      "html": "<button class=\"ds-check\">Check</button>",
+      "css": ".ds-check{border-radius:6px;min-height:42px;padding:9px 16px;cursor:pointer;font:550 .925rem/1.4 -apple-system,BlinkMacSystemFont,\"Segoe UI\",system-ui,sans-serif;color:var(--on-accent);background:var(--accent);border:1px solid transparent}.ds-check:hover,.ds-check:active{background:var(--accent-hover)}.ds-check:focus-visible{outline:2px solid var(--accent);outline-offset:4px}"
+    },
+    {
+      "name": "Hint",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Offer the first step.",
+      "html": "<button class=\"ds-hint\">Hint</button>",
+      "css": ".ds-hint{border-radius:6px;min-height:42px;padding:9px 16px;cursor:pointer;font:550 .925rem/1.4 -apple-system,BlinkMacSystemFont,\"Segoe UI\",system-ui,sans-serif;background:transparent;color:var(--ink);border:1px solid var(--axis)}.ds-hint:hover,.ds-hint:active{background:var(--wash);color:var(--accent)}.ds-hint:focus-visible{outline:2px solid var(--accent);outline-offset:4px}"
+    },
+    {
+      "name": "Answer field",
+      "kind": "input",
+      "refersTo": "answer-field",
+      "description": "Keep the label beside the learner’s entry.",
+      "html": "<label class=\"ds-label\">Number or fraction<input class=\"ds-field\" placeholder=\"Your answer\"></label>",
+      "css": ".ds-label{display:block;font:500 .87rem system-ui;color:var(--muted)}.ds-field{display:block;margin-top:6px;font:1rem system-ui;border-radius:6px;padding:11px;border:1px solid var(--axis);background:var(--field);color:var(--ink);width:100%;box-sizing:border-box}.ds-field::placeholder{color:var(--muted)}.ds-field:hover{border-color:var(--accent)}.ds-field:focus-visible{outline:2px solid var(--accent);outline-offset:4px}"
+    },
+    {
+      "name": "Activity navigation",
+      "kind": "nav",
+      "refersTo": "tab",
+      "description": "Underline the active part of the course.",
+      "html": "<nav class=\"ds-tabs\"><button aria-current=\"page\">Lessons</button><button>Quiz</button><button>Workshop</button></nav>",
+      "css": ".ds-tabs{display:flex;gap:22px;border-bottom:1px solid var(--rule)}.ds-tabs button{font:550 .925rem/1.4 -apple-system,BlinkMacSystemFont,\"Segoe UI\",system-ui,sans-serif;padding:9px 0 12px;border:0;border-bottom:2px solid transparent;background:transparent;color:var(--muted);cursor:pointer}.ds-tabs button[aria-current]{color:var(--accent);border-color:var(--accent)}.ds-tabs button:hover,.ds-tabs button:active{color:var(--heading)}.ds-tabs button:focus-visible{outline:2px solid var(--accent);outline-offset:4px}"
+    },
+    {
+      "name": "Practice",
+      "kind": "custom",
+      "refersTo": "practice",
+      "description": "Separate a small exercise from the reading.",
+      "html": "<section class=\"ds-practice\"><span>Choose a response</span>Which word tells the visitor when to call?</section>",
+      "css": ".ds-practice{font:560 1.075rem/1.45 system-ui;background:var(--paper);color:var(--heading);padding:22px 24px;border-radius:6px}.ds-practice span{display:block;margin-bottom:10px;font-size:.875rem;color:var(--ochre)}"
+    }
+  ],
+  "narrative": {
+    "northStar": "A library at dusk",
+    "overview": "A learner sits down after dark to finish one idea before bed. The shelf shows the book and the page they last visited. Opening it brings the next sentence, diagram and exercise into a single column.\n\nUse the quiet rhythm of a university course reader. The warmth comes from soft ivory type on charcoal, the printed cover and a good question. Keep the controls familiar enough to use without breaking concentration.",
+    "keyCharacteristics": [
+      "One course per row and one reading column per lesson.",
+      "A small number of muted green actions and thin rules.",
+      "A change of typeface when the learner moves from reading to doing."
+    ],
+    "rules": [
+      {
+        "name": "The Contrast Rule",
+        "body": "Check both themes. Keep normal text at or above 4.5 to 1 and essential graphical marks at or above 3 to 1 against their backgrounds.",
+        "section": "colors"
+      }
+    ],
+    "dos": [
+      "Do start in dark mode and apply a saved preference before the first paint.",
+      "Do put playful details in the exercise itself, such as a challenge to reach a target.",
+      "Do check long headings, code, equations and full answer forms on a narrow screen."
+    ],
+    "donts": [
+      "Don't turn the library into generic AI dashboards or promotional course tiles.",
+      "Don't add decorative sparkles or gamified streaks.",
+      "Don't use a bright page on first open or leave plots on a fixed white background.",
+      "Don't expose notes or private answers in the library or public examples."
+    ]
+  }
+}

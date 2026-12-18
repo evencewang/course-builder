@@ -45,13 +45,13 @@ function chart(frame, range, axes) {
   const h = left === min && right === max ? 510 : 225
   const y = n => 25 + h * (1 - height(n))
   const grid = ticks(min, max).map(([b, label]) =>
-    `<line x1="65" y1="${y(b)}" x2="575" y2="${y(b)}" stroke="#ccdcd5"/>
+    `<line x1="65" y1="${y(b)}" x2="575" y2="${y(b)}" stroke="var(--rule)"/>
       <text x="55" y="${y(b) + 5}" text-anchor="end">${label}</text>`
   ).join("") + ticks(left, right).map(([a, label]) =>
     `<text x="${x(a)}" y="${h + 54}" text-anchor="middle">${label}</text>`
   ).join("")
   const layers = frame.series.map((s, i) => {
-    const color = i === 0 ? "#00634f" : "#473962"
+    const color = i === 0 ? "var(--accent)" : "var(--series)"
     if (s.type === "line") {
       return `<polyline fill="none" stroke="${color}" stroke-width="3" stroke-dasharray="${i ? "8 5" : "none"}"
          points="${s.points.map(([a, b]) => x(a) + "," + y(b)).join(" ")}"/>`
@@ -63,7 +63,7 @@ function chart(frame, range, axes) {
   const names = frame.series.map((s, i) => `<span class="series s${i}">${s.type === "line" ? (i ? "╍" : "━") : (i ? "■" : "●")} ${esc(s.name)}</span>`)
   return `<p class="axis">${esc(axes[1])}</p>
     <svg viewBox="0 0 620 ${h + 68}" role="img" aria-label="${esc(axes[1])} by ${esc(axes[0])}. Values follow in the data table.">
-      ${grid}<line x1="65" y1="${y(0)}" x2="575" y2="${y(0)}" stroke="#50917d"/>${layers}
+      ${grid}<line x1="65" y1="${y(0)}" x2="575" y2="${y(0)}" stroke="var(--axis)"/>${layers}
     </svg>
     <p class="axis centered">${esc(axes[0])}</p><div class="legend">${names.join("")}</div>
     <details><summary>See the values</summary><table><thead><tr><th>Series</th><th>${esc(axes[0])}</th><th>${esc(axes[1])}</th></tr></thead>

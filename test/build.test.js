@@ -102,11 +102,22 @@ test("math renders and text cannot break out of the embedded data", t => {
   write("course.json",manifest)
   write("unit.md", "Use $x^2$. <img src=x onerror=alert(1)> [bad](javascript:alert(1))")
   const html = compile(dir)["study.html"]
-  const data = JSON.parse(html.match(/id="course">([\s\S]*?)<\/script>/)[1])
+  const [data] = JSON.parse(html.match(/id="course">([\s\S]*?)<\/script>/)[1])
   assert.equal(data.title,manifest.title)
   assert.match(data.units[0].lesson,/<math/)
   assert.doesNotMatch(data.units[0].lesson,/<img|href="javascript:/)
   assert.doesNotMatch(html,/<script>unexpected/)
+})
+
+test("a library includes only selected courses and keeps their IDs and decks separate", t => {
+  const {dir} = fixture(t)
+  const embedded = html => JSON.parse(html.match(/id="course">([\s\S]*?)<\/script>/)[1])
+  const one = compile(dir)
+  const two = compile(dir, ["example"])
+  assert.deepEqual(embedded(one["study.html"]).map(c => c.id), ["audit"])
+  assert.deepEqual(embedded(two["study.html"]).map(c => c.id), ["audit","clear-instructions"])
+  assert.equal(one["review.txt"], two["review.txt"])
+  assert.throws(() => compile(dir, [dir]), /unique course id/)
 })
 
 test("reject mismatched answers, trimmed duplicates, corrupt cards and unmatched exam keys", t => {

@@ -4,29 +4,48 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<title>Course Builder</title>
+<meta name="color-scheme" content="dark light">
+<title>Courses · Study</title>
+<script>
+  try {
+    if (localStorage.getItem("course-builder.theme") === "light") document.documentElement.dataset.theme = "light"
+  } catch {}
+</script>
 <style><!--STYLE--></style>
 </head>
-<body>
-<a class="skip" href="#main">Skip to lesson</a>
+<body class="library">
+<a class="skip" href="#main">Skip to content</a>
+<header>
+  <div class="masthead">
+    <div class="brand">
+      <svg viewBox="0 0 36 30" width="34" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true">
+        <path d="M18 26C14 22 8 21 2 21V5c6 0 12 2 16 6 4-4 10-6 16-6v16c-6 0-12 1-16 5Z"/>
+        <path d="M18 26V11M6 1c4 .5 9 2.5 12 6 3-3.5 8-5.5 12-6"/>
+      </svg>Study
+    </div>
+    <a class="allCourses" href="#courses"><span aria-hidden="true">←</span> Courses</a>
+    <span id="title"></span>
+    <button id="menu" aria-controls="rail" aria-expanded="false">Contents</button>
+    <button id="review">Review</button>
+    <button id="tools" aria-label="Study tools"><span><span class="longLabel">Study </span>tools</span></button>
+    <button id="theme" type="button">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" aria-hidden="true">
+        <g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></g>
+        <path class="moon" d="M20.8 14A9 9 0 0 1 10 3.2 9 9 0 1 0 20.8 14Z"/>
+      </svg><span>Light mode</span>
+    </button>
+  </div>
+</header>
 <div class="shell">
   <aside id="rail">
-    <div class="brand"><span aria-hidden="true"></span>Course Builder</div>
-    <h2 id="title"></h2>
-    <div id="pace"></div>
+    <h2>Contents</h2>
     <div id="meter"></div>
     <nav id="contents" aria-label="Course contents"></nav>
   </aside>
   <div id="desk">
-    <header>
-      <button id="menu" aria-controls="rail" aria-expanded="false">Contents</button>
-      <span id="location"></span>
-      <button id="review"></button>
-      <button id="tools">Study tools</button>
-    </header>
     <p id="warning" class="alert" role="alert" hidden></p>
     <main id="main" tabindex="-1"></main>
-    <footer>Course Builder · <a href="https://polyformproject.org/licenses/noncommercial/1.0.0.txt" target="_blank" rel="noopener noreferrer">PolyForm Noncommercial 1.0.0</a></footer>
+    <footer>Progress stays in this browser. <a href="https://polyformproject.org/licenses/noncommercial/1.0.0.txt" target="_blank" rel="noopener noreferrer">Reader license</a></footer>
   </div>
 </div>
 <dialog id="panel" aria-labelledby="panelTitle">

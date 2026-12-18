@@ -1,32 +1,46 @@
 const $ = id => document.getElementById(id)
 const esc = s => String(s ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;")
   .replaceAll(">", "&gt;").replaceAll('"', "&quot;")
-const course = JSON.parse($("course").textContent)
-const units = course.units
-const storageKey = "course-builder.1." + course.id
-let state = { version: 1, course: course.id, logs: {}, reviews: {} }
-let blocked = false
+const records = JSON.parse($("course").textContent).map(courseRecord)
+let record, course, units, state
 let cardsOnly = false
 let unit, log, view, questionIndex
-$("title").textContent = course.title
-$("pace").textContent = course.pace
+setTheme(document.documentElement.dataset.theme)
+
+function route() {
+  $("panel").close()
+  document.body.classList.remove("expanded")
+  $("menu").setAttribute("aria-expanded", "false")
+  $("warning").hidden = true
+  record = records.find(r => location.hash === "#course/" + r.course.id)
+  document.body.classList.toggle("library", !record)
+  lessonIndex = undefined
+  cardsOnly = false
+  activeCase = null
+  if (record) {
+    course = record.course
+    units = course.units
+    state = record.state
+    $("title").textContent = course.title
+    if (record.blocked) warn("Saved data is unavailable. Export a progress backup before closing. Your old data has been left in place.")
+    openUnit(units.findIndex(u => u.id === state.current), true)
+  } else {
+    document.title = "Courses · Study"
+    $("main").innerHTML = courseList(records)
+    $("contents").replaceChildren()
+    if (records.some(r => r.blocked)) warn("Some progress could not be loaded. Existing data has been left in place.")
+  }
+}
 
 function warn(message) {
   $("warning").hidden = false
   $("warning").textContent = message
 }
-try {
-  const saved = localStorage.getItem(storageKey)
-  if (saved) state = restore(course, saved)
-} catch {
-  blocked = true
-  warn("Saved data is unavailable. Export a progress backup before closing. Your old data has been left in place.")
-}
 function save() {
-  if (blocked) return
-  try { localStorage.setItem(storageKey, JSON.stringify(state)) }
+  if (record.blocked) return
+  try { localStorage.setItem(record.key, JSON.stringify(state)) }
   catch {
-    blocked = true
+    record.blocked = true
     warn("Browser storage is full or disabled. Export your progress before closing.")
   }
 }
@@ -52,16 +66,20 @@ function nav() {
       <div>${esc(u.title)}${u.pages ? `<small>${pagesDone} / ${u.pages.length} lessons</small>` : ""}</div></button>
       ${current && u.pages ? lessonList(u, record) : ""}`
   })
-  $("meter").innerHTML = `<progress aria-label="Units completed" value="${count}" max="${units.length}"></progress>
-    <span>${count} of ${units.length} units complete</span>
-    ${lessons ? `<div>${practised} of ${lessons} lessons practised</div>` : ""}
-    ${units.some(u => u.cases) ? `<div>${revisited} of ${units.filter(u => u.cases).length} later cases checked</div>` : ""}`
+  const progress = lessons ? `${practised} of ${lessons} lessons practised` : `${count} of ${units.length} units complete`
+  const details = $("meter").querySelector("details")?.open
+  const later = units.filter(u => u.cases).length
+  $("meter").innerHTML = `<progress aria-label="${progress}" value="${lessons ? practised : count}" max="${lessons || units.length}"></progress>
+    ${lessons || later ? `<details ${details ? "open" : ""}><summary>${progress}</summary>
+      ${lessons ? `<div>${count} of ${units.length} units complete</div>` : ""}
+      ${later ? `<div>${revisited} of ${later} later cases checked</div>` : ""}
+    </details>` : progress}`
   const top = $("contents").scrollTop
   $("contents").innerHTML = `<button data-tab="guide" ${view === "guide" ? 'aria-current="page"' : ""}>Course guide</button>` + links.join("")
   $("contents").scrollTop = top
   const now = Date.now()
-  $("review").textContent = "Review · " + (reviewQueue(course, state, now).length + dueCases(course, state, now).length)
-  $("location").textContent = view === "guide" ? course.title : view === "review" ? "Spaced review" : unit.section
+  const due = reviewQueue(course, state, now).length + dueCases(course, state, now).length
+  $("review").textContent = due ? `Review (${due})` : "Review"
   const title = view === "lesson" ? currentLesson()?.title ?? unit.title : unit.title
   document.title = (view === "guide" ? "Guide" : view === "review" ? "Review" : title) + " | " + course.title
 }
@@ -227,7 +245,7 @@ function show(tab = view, focus = true) {
       <h2>Course outline</h2>${units.map((u, i) => `<p><button class="text" data-go="${i}">${i + 1}. ${esc(u.title)}</button><br>${esc(u.opening)}</p>`).join("")}`,
   }
   const text = ["guide", "review"].includes(view) ? "" : view === "lesson" && unit.pages
-    ? `<p class="unitLine">Unit ${units.indexOf(unit) + 1} · ${esc(unit.title)}</p>${tabs()}`
+    ? tabs()
     : `<h1>${esc(unit.title)}</h1>${tabs()}`
   $("main").innerHTML = text + body[view]()
   if (view === "lesson" && unit.pages) startLesson()
@@ -309,11 +327,13 @@ function exportProgress() {
 }
 async function readBackup(file) {
   if (!file) return
+  const destination = record
   try {
     const next = restore(course, await file.text())
+    if (destination !== record) return
     if (!confirm("Replace this browser’s current progress with the backup? Export first to keep both.")) return
-    state = next
-    blocked = false
+    state = record.state = next
+    record.blocked = false
     $("warning").hidden = true
     $("panel").close()
     openUnit(units.findIndex(u => u.id === state.current), true)
@@ -323,6 +343,7 @@ async function readBackup(file) {
 }
 
 document.addEventListener("input", ({ target }) => {
+  if (!record) return
   const q = unit.questions[questionIndex]
   if (target.dataset.case) activeCase.a[target.dataset.case] = target.value
   else if (target.hasAttribute("data-memo")) log.drafts["notes-" + log.lessonId] = target.value
@@ -365,9 +386,28 @@ document.addEventListener("submit", event => {
   }
 })
 document.addEventListener("click", async event => {
-  if (event.target.closest('a[href="#lab"]')) $("lab").open = true
+  if (event.target.closest(".skip")) {
+    event.preventDefault()
+    $("main").focus()
+    return
+  }
+  if (event.target.closest('a[href="#lab"]')) {
+    event.preventDefault()
+    $("lab").open = true
+    $("lab").querySelector("summary").focus()
+    $("lab").scrollIntoView({block:"nearest"})
+    return
+  }
   const button = event.target.closest("button, a[data-go]")
   if (!button) return
+  if (button.id === "theme") {
+    const theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark"
+    setTheme(theme)
+    try { localStorage.setItem("course-builder.theme", theme) }
+    catch { warn("Theme changed for this visit. This browser could not save your preference.") }
+    return
+  }
+  if (!record) return
   if (button.tagName === "A") event.preventDefault()
   const { go, tab, question, grade: mark, recall, card, page } = button.dataset
   const q = unit.questions[questionIndex]
@@ -443,6 +483,26 @@ document.addEventListener("click", async event => {
   }
 })
 document.addEventListener("keydown", event => {
-  if (event.key === "Escape" && document.body.classList.contains("expanded")) $("menu").click()
+  if (event.key === "Escape" && document.body.classList.contains("expanded")) {
+    $("menu").click()
+    $("menu").focus()
+  }
 })
-openUnit(units.findIndex(u => u.id === state.current), true)
+window.addEventListener("hashchange", () => {
+  route()
+  $("main").focus({preventScroll:true})
+  window.scrollTo(0, 0)
+})
+window.addEventListener("storage", e => {
+  if (e.key === "course-builder.theme") setTheme(e.newValue)
+  const index = records.findIndex(r => r.key === e.key)
+  if (index < 0 || records[index].blocked) return
+  if (records[index] === record) {
+    record.blocked = true
+    warn("Progress changed in another tab. Saving here is paused. Export any work you want to keep before reloading.")
+  } else {
+    records[index] = courseRecord(records[index].course)
+    if (!record) $("main").innerHTML = courseList(records)
+  }
+})
+route()

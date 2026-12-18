@@ -280,13 +280,15 @@ export function readCourse(directory) {
   return { id: slug, title, goal, pace, guide: overview, units: lessons }
 }
 
-export function compile(directory) {
-  const course = readCourse(directory)
+export function compile(directory, include = []) {
+  const courses = [directory, ...include].map(readCourse)
+  requireValue(new Set(courses.map(c => c.id)).size === courses.length, "Use a unique course id for each course in the library")
+  const [course] = courses
   const asset = name => readFileSync(new URL("./reader/" + name, import.meta.url), "utf8")
   const parts = {
     STYLE: asset("style.css"),
-    DATA: JSON.stringify(course).replaceAll("<", "\\u003c"),
-    LOGIC: ["logic", "explorer", "cases", "lessons"].map(name => asset(name + ".js")).join("\n"),
+    DATA: JSON.stringify(courses).replaceAll("<", "\\u003c"),
+    LOGIC: ["logic", "explorer", "cases", "lessons", "library"].map(name => asset(name + ".js")).join("\n"),
     APP: asset("app.js"),
   }
   const html = asset("index.html").replace(/<!--(STYLE|DATA|LOGIC|APP)-->/g, (_, key) => parts[key])
@@ -301,10 +303,15 @@ export function compile(directory) {
 
 function build(args) {
   const check = args.includes("--check")
-  const paths = args.filter(a => a !== "--check")
-  requireValue(paths.length === 1 && !paths[0].startsWith("-"), "Usage: node build.mjs COURSE_FOLDER [--check]")
-  const dir = paths[0]
-  for (const [file, contents] of Object.entries(compile(dir))) {
+  const [dir, ...extras] = args.filter(a => a !== "--check")
+  const usage = "Usage: node build.mjs COURSE_FOLDER [--include OTHER_COURSE]... [--check]"
+  requireValue(dir && !dir.startsWith("-") && extras.length % 2 === 0, usage)
+  const include = []
+  for (let i = 0; i < extras.length; i += 2) {
+    requireValue(extras[i] === "--include" && !extras[i + 1].startsWith("-"), usage)
+    include.push(extras[i + 1])
+  }
+  for (const [file, contents] of Object.entries(compile(dir, include))) {
     const path = join(dir, file)
     if (check) {
       requireValue(readFileSync(path, "utf8") === contents, "Rebuild stale file " + path)

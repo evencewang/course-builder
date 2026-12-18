@@ -4,138 +4,362 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<title>Course Builder</title>
+<meta name="color-scheme" content="dark light">
+<title>Courses · Study</title>
+<script>
+  try {
+    if (localStorage.getItem("course-builder.theme") === "light") document.documentElement.dataset.theme = "light"
+  } catch {}
+</script>
 <style>:root {
-  color-scheme: light;
-  --ink: #152925;
-  --muted: #50655e;
-  --rule: #d4e0dc;
-  --accent: #00634f;
-  --wash: #e8f4ef;
-  --paper: #f4f8f6;
-  font: 16px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color-scheme: dark;
+  --page: light-dark(oklch(97.5% .008 95), oklch(20.5% .006 155));
+  --rail: light-dark(oklch(95% .009 112), oklch(18% .006 155));
+  --paper: light-dark(oklch(94% .010 105), oklch(24.5% .008 150));
+  --field: light-dark(oklch(99% .005 95), oklch(18.5% .006 155));
+  --ink: light-dark(oklch(27% .012 156), oklch(89% .016 90));
+  --heading: light-dark(oklch(21% .014 155), oklch(94% .015 90));
+  --muted: light-dark(oklch(45% .016 155), oklch(72% .013 110));
+  --rule: light-dark(oklch(85% .012 125), oklch(34% .009 140));
+  --axis: light-dark(oklch(57% .017 145), oklch(59% .017 145));
+  --accent: light-dark(oklch(40% .071 158), oklch(78% .068 152));
+  --accent-hover: light-dark(oklch(33% .066 158), oklch(85% .06 152));
+  --on-accent: light-dark(oklch(98.5% .006 95), oklch(19% .022 157));
+  --wash: light-dark(oklch(91% .027 150), oklch(30% .026 150));
+  --series: light-dark(oklch(44% .095 265), oklch(78% .086 265));
+  --series-bg: light-dark(oklch(92% .032 265), oklch(31% .038 265));
+  --ochre: light-dark(oklch(43% .085 62), oklch(81% .091 80));
+  --highlight: light-dark(oklch(90% .07 88), oklch(34% .048 78));
+  --issue: light-dark(oklch(44% .138 34), oklch(79% .108 37));
+  --serif: Charter, "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --header: 64px;
+  --column: 42rem;
+  --shelf: 57rem;
+  font: 100%/1.55 var(--sans);
+  background: var(--page);
   color: var(--ink);
-  background: white;
+  accent-color: var(--accent);
+  scroll-padding-top: calc(var(--header) + 12px);
 }
+:root[data-theme="light"] { color-scheme: light }
 * { box-sizing: border-box }
 body, h1, h2, h3, p { margin: 0 }
 body, button, textarea { overflow-wrap: anywhere }
+::selection { background: var(--highlight); color: var(--heading) }
 button, textarea, input, select { font: inherit; color: inherit }
 button, summary, select { cursor: pointer }
-button, select {
-  background: white;
-  border: 1px solid #b4c7c0;
-  border-radius: 7px;
-  padding: 9px 15px;
-  font-size: .91rem;
-  font-weight: 550;
-  line-height: 1.4;
+button, select, .primary {
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--axis);
+  border-radius: 6px;
+  padding: 9px 16px;
+  font: 550 .925rem/1.4 var(--sans);
   min-height: 42px;
 }
 button:hover, button:focus-visible, .choice:hover { color: var(--accent); background: var(--wash) }
-:focus-visible { outline: 3px solid #1e8e79; outline-offset: 3px }
-main:focus { outline: none }
-.primary { background: var(--accent); color: white; border-color: var(--accent) }
-.primary:hover, .primary:focus-visible { background: #004638; color: white }
+button:active { border-color: var(--accent) }
+button:disabled { opacity: .5; cursor: default }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px }
+main:focus, .result:focus { outline: none }
+.primary { background: var(--accent); color: var(--on-accent); border-color: transparent }
+.primary:hover, .primary:focus-visible, .books a:hover .primary, .books a:focus-visible .primary {
+  background: var(--accent-hover);
+  color: var(--on-accent);
+}
 a, .text, summary { color: var(--accent); text-underline-offset: 3px }
+a:hover, summary:hover { color: var(--accent-hover) }
 .text, .quiet { padding: 3px 0; background: transparent; border: 0; min-height: 36px }
 .text { text-decoration: underline; text-align: left }
 .skip, .sr { position: absolute; left: -9999px }
-.skip:focus { left: 10px; top: 10px; z-index: 10; background: white; padding: 1rem }
-.shell { display: grid; grid-template-columns: clamp(265px, 24vw, 340px) minmax(0, 1fr) }
-#rail {
+.skip:focus { left: 12px; top: 12px; z-index: 10; background: var(--page); padding: 1rem }
+
+/* Shared reader controls */
+header {
   position: sticky;
   top: 0;
-  height: 100dvh;
-  padding: 30px 22px;
-  background: var(--paper);
+  z-index: 3;
+  background: var(--page);
+  border-bottom: 1px solid var(--rule);
+}
+.masthead { display: flex; gap: 10px; align-items: center; padding-inline: 28px; min-height: calc(var(--header) - 1px) }
+.masthead button, .allCourses {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding-inline: 12px;
+  border: none;
+  text-decoration: none;
+  font-size: .9rem;
+  font-weight: 500;
+  min-height: 44px;
+  white-space: nowrap;
+}
+.allCourses { color: var(--accent); padding-left: 0 }
+.allCourses:hover { text-decoration: underline }
+.allCourses span { font-size: 1.25rem }
+#title {
+  margin-right: auto;
+  border-left: 1px solid var(--rule);
+  padding-left: 22px;
+  font-size: .94rem;
+  font-weight: 570;
+  color: var(--heading);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+#tools, #review { color: var(--muted) }
+#tools:hover, #review:hover { color: var(--accent) }
+#theme { color: var(--ink); margin-right: -12px }
+#theme svg { flex: none; color: var(--muted) }
+#theme:hover svg { color: var(--accent) }
+.moon, :root[data-theme="light"] .sun, #menu, body:not(.library) .brand { display: none }
+:root[data-theme="light"] .moon { display: initial }
+
+/* Course library */
+.library :is(#rail, .allCourses, #title, #menu, #review, #tools) { display: none }
+.library .shell { display: block }
+.library header { position: static; border: 0 }
+.library .masthead, .library main, .library footer, .library .alert {
+  width: min(calc(100% - 80px), var(--shelf));
+  margin-inline: auto;
+}
+.library .masthead { padding: 0; min-height: 88px; border-bottom: 1px solid var(--rule) }
+.brand {
+  display: flex;
+  align-items: center;
+  margin-right: auto;
+  gap: 11px;
+  font: 600 1.65rem/1 var(--serif);
+  letter-spacing: -.035em;
+}
+.brand svg { color: var(--accent) }
+.library #desk { min-height: calc(100dvh - 88px) }
+.library main { padding-block: 80px 52px }
+.library h1 { margin-bottom: 38px; font-size: 2.75rem }
+.books { margin: 0; padding: 0; list-style: none }
+.books li { margin: 0; padding: 0; border-bottom: 1px solid var(--rule) }
+.books a {
+  display: grid;
+  grid-template-columns: 10.5rem minmax(0, 1fr);
+  grid-template-rows: auto auto auto;
+  align-content: center;
+  gap: 18px 42px;
+  text-decoration: none;
+  color: var(--ink);
+  padding: 0 0 40px;
+}
+.books li + li a { padding-top: 40px }
+.books a:focus-visible { outline-offset: 9px }
+.cover {
+  --cloth: oklch(36% .045 164);
+  --thread: oklch(82% .056 149);
+  --binding: oklch(30% .036 166);
+  --foil: oklch(87% .082 89);
+  display: block;
+  width: 100%;
+  grid-row: 1 / 4;
+  align-self: center;
+  border-radius: 2px 4px 4px 2px;
+  font-family: var(--serif);
+}
+.bookTitle { align-self: end }
+.bookTitle h2 { font: 600 2rem/1.2 var(--serif); letter-spacing: -.027em; margin: 0 }
+.pace { color: var(--muted); font-size: .91rem; margin: 9px 0 0; text-wrap: pretty }
+.synopsis { max-width: 60ch; line-height: 1.65; margin: 0; text-wrap: pretty }
+.resume { display: flex; align-items: center; align-self: start; gap: 18px; font-size: .9rem }
+.resume .primary { display: inline-flex; align-items: center; flex-shrink: 0; gap: 18px }
+.resume .primary span { font-size: 1.1rem; line-height: 1 }
+.place { color: var(--muted); text-wrap: pretty }
+
+/* The contents column */
+.shell { display: grid; grid-template-columns: 19.5rem minmax(0, 1fr) }
+#rail {
+  position: sticky;
+  top: var(--header);
+  height: calc(100dvh - var(--header));
+  padding: 26px 22px 0;
+  background: var(--rail);
   border-right: 1px solid var(--rule);
   display: flex;
   flex-direction: column;
   overflow: auto;
 }
-.brand { display: flex; gap: 10px; align-items: center; font-size: .92rem; font-weight: 650; color: var(--accent) }
-.brand span { width: 20px; height: 22px; background: repeating-linear-gradient(90deg, var(--accent) 0 5px, transparent 5px 7px); transform: skew(-12deg) }
-#title { font-size: 1.32rem; letter-spacing: -.04em; margin: 28px 0 5px }
-#pace, #meter, .muted, #location, footer, .alert { color: var(--muted); font-size: .88rem }
-#meter { margin: 18px 0 24px }
-progress { display: block; appearance: none; height: 6px; width: 100%; border: none; border-radius: 4px; background: var(--rule); margin-bottom: 6px }
-progress::-webkit-progress-bar { background: var(--rule); border-radius: 4px }
-progress::-webkit-progress-value { background: var(--accent); border-radius: 4px }
+#rail h2 { font: 610 1.05rem/1.4 var(--sans); margin: 0 }
+#meter, .muted, footer, .alert { color: var(--muted); font-size: .895rem }
+#meter { margin: 12px 0 14px }
+#meter details { margin: 0 }
+#meter summary { color: var(--muted); font-size: .85rem; font-weight: 450 }
+#meter details div { margin: 3px 0 0 15px; font-size: .82rem }
+progress { display: block; appearance: none; height: 4px; width: 100%; border: none; border-radius: 2px; background: var(--rule); margin-bottom: 5px }
+progress::-webkit-progress-bar { background: var(--rule); border-radius: 2px }
+progress::-webkit-progress-value { background: var(--accent); border-radius: 2px }
 progress::-moz-progress-bar { background: var(--accent) }
-#contents { overflow-y: auto; margin: 0 -8px; padding: 5px 8px; min-height: 180px }
-#contents h3 { font-size: .82rem; font-weight: 650; margin: 24px 0 8px 10px; color: var(--muted) }
+#contents { overflow-y: auto; margin: 0 -10px; padding: 5px 10px 32px; min-height: 170px; scroll-padding: 16px }
+#contents h3 { font-size: .8rem; font-weight: 620; margin: 22px 0 9px 8px; color: var(--muted); line-height: 1.35 }
 #contents button {
-  display: flex; align-items: baseline; gap: 12px; font-size: .9rem; text-align: left;
-  width: 100%; background: transparent; border: 0; font-weight: 450; padding: 10px;
+  display: flex; align-items: baseline; gap: 10px; font-size: .91rem; text-align: left;
+  width: 100%; background: transparent; border: 0; font-weight: 470; padding: 10px 8px;
 }
-#contents button span { font-size: .8rem; color: var(--muted); font-variant-numeric: tabular-nums; flex: 0 0 1.25rem }
-#contents button:hover { background: #e7efeb }
-#contents button[aria-current] { color: #004f40; font-weight: 650; background: #d8ebe3 }
-header { min-height: 74px; border-bottom: 1px solid var(--rule); padding: 14px 5%; display: flex; align-items: center; gap: 12px }
-#location { margin-right: auto; font-weight: 550 }
-#menu { display: none }
-#desk { min-height: 100dvh; display: flex; flex-direction: column; min-width: 0 }
-main, footer, .alert { width: min(86%, 775px); margin-inline: auto }
-main { padding: clamp(24px, 4vw, 62px) 0; flex: 1; min-width: 0 }
-footer { padding: 28px 0; font-size: .8rem; border-top: 1px solid var(--rule) }
-h1, .prompt { font-family: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif; font-weight: 580; text-wrap: balance }
-h1 { font-size: clamp(2rem, 4.2vw, 3.2rem); line-height: 1.12; letter-spacing: -.034em; margin-bottom: 24px }
-h2, h3 { line-height: 1.28; letter-spacing: -.022em; margin: 1.6em 0 .55em }
-h2 { font-size: 1.52rem }
-h3 { font-size: 1.05rem }
+#contents button span { font-size: .81rem; color: var(--muted); font-variant-numeric: tabular-nums; flex: 0 0 1.25rem }
+#contents button:hover { background: var(--paper) }
+#contents button[aria-current] { color: var(--accent); font-weight: 600; background: var(--wash) }
+#contents button[data-tab=guide] { padding-top: 4px; border-bottom: 1px solid var(--rule); border-radius: 0 }
+#contents button small:not(.sr) { display: block; margin-top: 4px; font-weight: 450; font-size: .78rem; color: var(--muted) }
+.lessonList { list-style: none; margin: 10px 0; padding: 0 }
+.lessonList li { margin: 0; padding: 0 }
+#panel .lessonList button { display: flex; width: 100%; align-items: center; gap: 12px; text-align: left; border: none; padding: 10px; font-size: .95rem }
+#panel .lessonList button[aria-current] { background: var(--wash); color: var(--accent) }
+#contents .lessonList { margin: 6px 0 16px 14px }
+#contents .lessonList button { min-height: 37px; font-size: .85rem; padding: 8px 10px; gap: 5px; color: var(--muted) }
+#contents .lessonList [aria-current] { color: var(--heading); background: var(--paper) }
+.lessonList button span { font-variant-numeric: tabular-nums; font-size: .8rem; min-width: 22px }
+#contents .lessonList .done span, .lessonList .done span { color: var(--accent); font-weight: 700 }
+.foundLesson { width: 100%; text-align: left; padding: 12px; border: 0; border-bottom: 1px solid var(--rule) }
+.foundLesson small { display: block; font-size: .8rem; color: var(--muted); margin-bottom: 4px }
+
+/* Reading column */
+#desk { min-height: calc(100dvh - var(--header)); display: flex; flex-direction: column; min-width: 0 }
+main, footer, .alert { width: min(calc(100% - 80px), var(--column)); margin-inline: auto }
+main { padding: 44px 0 60px; flex: 1; min-width: 0 }
+main:has(.chapter) { padding-top: 16px }
+footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px 18px;
+  flex-wrap: wrap;
+  padding: 23px 0;
+  font-size: .82rem;
+  border-top: 1px solid var(--rule);
+}
+footer a { color: var(--muted) }
+h1, h2, h3 { color: var(--heading); text-wrap: balance }
+h1, .prompt { font: 600 2.45rem/1.15 var(--serif); letter-spacing: -.03em; margin: 0 0 24px }
+h2, h3 { line-height: 1.3; letter-spacing: -.02em; margin: 1.6em 0 .6em }
+h2 { font-size: 1.5rem }
+h3 { font-size: 1.125rem }
 p { margin: 0 0 1em }
 .goal, .opening p { font-size: 1.08rem }
-.prompt { font-size: clamp(1.45rem, 3vw, 1.95rem); margin: 20px 0 28px }
-article { font-size: 1.075rem; line-height: 1.75; margin: 34px 0 }
-article h1 { font-size: 1.95rem; margin-top: 1.25em }
+.prompt { font-size: 1.9rem; margin: 20px 0 28px }
+article { font: 400 1.225rem/1.68 var(--serif); margin: 32px 0; text-wrap: pretty }
+article h1 { font-size: 2rem; margin-top: 1.25em }
+article h2 { font-size: 1.65rem }
+article h3 { font-size: 1.4rem }
 article img { max-width: 100%; height: auto }
+article a { text-decoration-thickness: 1px }
+article strong { color: var(--heading) }
 ol, ul { padding-left: 1.35em }
-li { padding-left: .25em; margin-bottom: .9em }
+li { padding-left: .25em; margin-bottom: .85em }
 li::marker { color: var(--accent); font-weight: 600 }
-table { display: block; overflow: auto; font-size: .95rem; border-collapse: collapse; margin-bottom: 1.5em; font-variant-numeric: tabular-nums }
-th, td { padding: 8px 14px; border-bottom: 1px solid var(--rule) }
-th { background: var(--paper) }
-code { font: .9em/1.5 ui-monospace, "SFMono-Regular", Consolas, monospace; color: #164c40; background: var(--paper); padding: 2px 4px; border-radius: 4px }
-pre { overflow-x: auto; background: var(--paper); padding: 18px 20px; border: 1px solid var(--rule); border-radius: 8px; font-size: .99rem; line-height: 1.45 }
-pre code { padding: 0 }
-blockquote { margin-left: 0; border-left: 3px solid var(--accent); padding-left: 20px }
-.katex-display, math[display="block"] { display: block; max-width: 100%; overflow-x: auto; padding-block: .35rem }
+table { display: block; overflow: auto; font: .975rem/1.55 var(--sans); border-collapse: collapse; margin-bottom: 1.5em; font-variant-numeric: tabular-nums }
+th, td { padding: 9px 14px; border-bottom: 1px solid var(--rule) }
+th { background: var(--paper); color: var(--heading); text-align: left }
+code { font: .96rem/1.6 ui-monospace, "SFMono-Regular", Consolas, monospace; color: var(--heading); background: var(--paper); padding: 2px 4px; border-radius: 3px }
+pre { overflow-x: auto; background: var(--paper); padding: 18px 20px; border-radius: 6px; font-size: .965rem; line-height: 1.5; tab-size: 4 }
+pre code { padding: 0; background: transparent; color: var(--ink) }
+blockquote { margin: 24px 0; border-block: 1px solid var(--rule); padding: 18px 0 }
+blockquote > :last-child { margin-bottom: 0 }
+.katex-display, math[display="block"] { display: block; max-width: 100%; overflow-x: auto; padding-block: .4rem }
 .katex { display: inline-block; max-width: 100%; overflow-x: auto; vertical-align: middle; padding-block: 2px }
-math { font-size: 1.12em }
+math { font-size: 1.21rem; color: var(--heading) }
 .tabs, .actions, .picker { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 22px 0 }
-.tabs { gap: 8px 24px; border-bottom: 1px solid var(--rule); margin: 0 0 28px }
-.tabs button { border: none; padding: 8px 0 12px; color: var(--muted); border-radius: 0; border-bottom: 3px solid transparent }
+.tabs { gap: 0 22px; border-bottom: 1px solid var(--rule); margin: 0 0 30px }
+.tabs button { border: none; padding: 9px 0 12px; color: var(--muted); border-radius: 0; border-bottom: 2px solid transparent }
+.tabs button:is(:hover, :focus-visible) { background: transparent; color: var(--heading) }
 .tabs button[aria-current] { border-bottom-color: var(--accent); color: var(--accent) }
+details { margin: 14px 0 }
+summary { font: 520 .95rem/1.5 var(--sans); padding: 6px 0 }
+summary:hover { text-decoration: underline }
+.lab { border-bottom: 1px solid var(--rule); padding: 0 0 12px }
+.lessonHeading, .turnPage { display: flex; gap: 10px; justify-content: space-between; align-items: center }
+.lessonHeading button { font-size: .87rem; color: var(--muted); text-decoration-color: var(--axis) }
+.eyebrow { font: 600 .875rem/1.4 var(--sans); color: var(--accent); margin: 0 0 10px }
+.lessonHeading .eyebrow { margin: 0; font-variant-numeric: tabular-nums; font-weight: 520; color: var(--muted) }
+.lessonHeading .eyebrow span { color: var(--axis); margin: 0 4px }
+#steps { display: flex; margin: -4px -2px 15px }
+#steps button { flex: 1; min-width: 0; min-height: 24px; padding: 0 2px; border: none; background: transparent }
+#steps button::before { content: ""; display: block; height: 3px; background: var(--rule); border-radius: 2px }
+#steps .started::before { background: var(--axis) }
+#steps .done::before { background: var(--accent) }
+#steps [aria-current]::before, #steps button:hover::before { background: var(--ochre); height: 5px }
+.notebook p { margin: 6px 0 0 }
+.notebook, .sources { margin: 10px 0 16px; padding: 0 0 10px; border-bottom: 1px solid var(--rule) }
+.notebook textarea { margin: 8px 0 0 }
+.notebook summary, .lab summary { font-size: .93rem }
+.turnPage { margin-top: 14px; align-items: stretch }
+.turnPage button { padding-block: 13px }
+.turnPage .primary { margin-left: auto; text-align: left }
+.turnPage button:first-child:not(.primary) { flex: 0 0 auto }
+#stepStatus { margin-top: 30px; border-top: 1px solid var(--rule); padding-top: 20px }
+
+/* Answer fields, assessments and study tools */
 .opening { background: var(--wash); padding: 20px 26px; border-radius: 10px; margin: 18px 0 24px }
 .opening h2:first-child, .opening h1:first-child { margin-top: 0 }
 .opening h2:first-child { font-size: 1.05rem; color: var(--accent) }
 .opening p:last-child { margin-bottom: 0 }
-details { margin: 14px 0 }
-summary { font-size: .96rem; font-weight: 600; padding: 5px 0 }
-.lab { border-bottom: 1px solid var(--rule); padding: 0 0 12px }
 .picker button { padding: 0; min-width: 42px; font-variant-numeric: tabular-nums }
 .picker .Correct { background: var(--wash); color: var(--accent) }
 .picker .Assisted, .picker .Retry { border-style: dashed; border-width: 2px }
 .picker [aria-current] { outline: 2px solid var(--accent); outline-offset: 2px }
 label { display: block; font-weight: 570; margin: 12px 0 6px }
-input:not([type=radio],[type=checkbox],[type=file]), textarea, select { background: white; border-radius: 7px; width: 100%; padding: 11px; border: 1px solid #819b91; margin: 0 0 14px; font-size: 1rem }
+input:not([type=radio],[type=checkbox],[type=file],[type=range]), textarea, select { background: var(--field); border-radius: 6px; width: 100%; padding: 11px; border: 1px solid var(--axis); margin: 0 0 14px; font-size: 1rem }
 textarea { resize: vertical }
+::placeholder { color: var(--muted); opacity: 1 }
 input[type=radio], input[type=checkbox] { accent-color: var(--accent); flex-shrink: 0; width: 18px; height: 18px; margin: 3px 0 0 }
 fieldset { border: 0; margin: 0; padding: 0; min-width: 0 }
-.choice { display: flex; align-items: flex-start; gap: 12px; border-radius: 8px; border: 1px solid var(--rule); padding: 15px; font-weight: 450; cursor: pointer }
+.choice { display: flex; align-items: flex-start; gap: 12px; border-radius: 6px; border: 1px solid var(--rule); padding: 15px; font-weight: 450; cursor: pointer }
 .choice:has(:checked) { border-color: var(--accent); background: var(--wash) }
 .preserve { white-space: pre-wrap }
-.alert, #error, #status, #caseError { color: #9b391b; font-weight: 560; margin-top: 12px }
+.alert, #error, #status, #caseError { color: var(--issue); font-weight: 560; margin-top: 12px }
 #case { scroll-margin-top: 18px; border-block: 1px solid var(--rule); margin: 18px 0; padding-bottom: 15px }
 #case h2 { margin-top: 18px }
-dialog { width: min(94%, 580px); padding: 28px; border: 0; border-radius: 16px; color: var(--ink) }
-dialog::backdrop { background: #0d201d69 }
+dialog { background: var(--page); width: min(94%, 580px); padding: 28px; border: 1px solid var(--rule); border-radius: 10px; color: var(--ink) }
+dialog::backdrop { background: oklch(10% .009 150 / .68) }
 dialog h2 { margin: 0 0 24px }
 dialog form[method] { float: right }
-.explorer { border-radius: 10px; background: var(--paper); padding: clamp(16px,3vw,24px); border: 1px solid var(--rule); margin: 32px 0; font-size: 1rem; line-height: 1.55 }
-.explorer h2 { margin-top: .4em; font-size: 1.38rem }
-.plot { background: white; border: 1px solid var(--rule); padding: 12px; border-radius: 10px; margin: 16px 0 }
+
+/* Practice and feedback */
+.practice { margin-block: 30px; padding: 22px 24px; background: var(--paper); border-radius: 6px; font: 1rem/1.55 var(--sans) }
+.practice .eyebrow { display: flex; gap: 8px; align-items: center; color: var(--ochre) }
+.practice .task { font-size: 1.075rem; color: var(--heading); font-weight: 560; line-height: 1.45; margin-block: 6px 14px }
+.practice .choice { background: transparent; padding: 10px 4px; margin: 0; border: 0; border-block-start: 1px solid var(--rule); border-radius: 0 }
+.practice .choice:hover, .practice .choice:has(:checked) { color: var(--accent); background: var(--wash) }
+.practice .actions { margin: 14px 0 0 }
+.practice .actions button { min-width: 90px }
+.practice .numberInput { font-size: .87rem; color: var(--muted); margin-top: 4px }
+.practice .numberInput input { display: block; max-width: 320px; margin: 6px 0 0; color: var(--ink); font-weight: 450 }
+.practice .bank { padding: 12px 12px 12px 34px; background: var(--rail); border-radius: 6px }
+.practice li { margin: 5px 0 }
+.match { padding: 6px 0; margin: 5px 0 }
+.match legend { font-weight: 580; line-height: 1.35 }
+.match div { display: flex; gap: 6px; flex-wrap: wrap }
+.match label { position: relative; margin: 0; cursor: pointer }
+.match label input { position: absolute; opacity: 0; margin: 0; width: 100%; height: 100%; cursor: pointer }
+.match label span:first-of-type { display: grid; width: 46px; height: 42px; place-items: center; background: var(--field); border: 1px solid var(--axis); border-radius: 6px }
+.match label:hover span:first-of-type { border-color: var(--accent) }
+.match input:checked + span { color: var(--on-accent); background: var(--accent); border-color: var(--accent) }
+.match input:focus-visible + span { outline: 3px solid var(--accent); outline-offset: 2px }
+.pool, .arranged { display: grid; gap: 7px }
+.arranged:not(:empty) { border-bottom: 1px dashed var(--axis); margin-bottom: 10px; padding-bottom: 10px }
+.arranged button, .pool button { text-align: left; display: flex; align-items: center; gap: 12px; font-weight: 500; padding: 11px 14px }
+.arranged button { background: var(--wash); border-color: var(--accent) }
+.arranged button b { color: var(--accent); font-variant-numeric: tabular-nums }
+.arranged button span { color: var(--muted); margin-left: auto }
+.result:empty { display: none }
+.result, .clue { margin: 16px 0 0; padding-top: 12px; border-top: 1px solid var(--rule) }
+.result p, .result details { margin: 6px 0 }
+.result strong { color: var(--ochre) }
+.practice.solved { background: var(--wash) }
+.practice.solved .eyebrow, .practice.solved .result strong { color: var(--accent) }
+.verdict { display: block; margin-bottom: 12px }
+
+/* Interactive figures */
+.explorer { border-block: 1px solid var(--rule); padding: 24px 0 10px; margin: 36px 0; font: 1rem/1.6 var(--sans) }
+.explorer h2 { margin-top: .4em; font: 600 1.55rem/1.3 var(--serif) }
+.plot { background: var(--paper); padding: 16px; border-radius: 6px; margin: 16px 0 }
 .plot svg { display: block; width: 100%; max-height: 440px; font-size: 16px; font-variant-numeric: tabular-nums; fill: var(--ink) }
 .plot details { margin: 4px 0 0; max-height: 18rem; overflow: auto }
 .plot summary, .axis, .legend { font-size: .88rem }
@@ -143,173 +367,151 @@ dialog form[method] { float: right }
 .legend { display: flex; justify-content: center; flex-wrap: wrap; gap: 16px; margin-top: 12px }
 .centered { text-align: center }
 .s0 { color: var(--accent) }
-.s1 { color: #473962 }
+.s1 { color: var(--series) }
 .slider, .bars .row { display: grid; align-items: center; gap: 12px }
 .slider { grid-template-columns: 46px minmax(0, 1fr) 46px; margin-bottom: 14px }
 .slider input { width: 100%; accent-color: var(--accent); margin: 0; cursor: pointer }
 .slider button { font-size: 1.1rem; padding: 0 }
-button:disabled { opacity: .45; cursor: default }
 .explorer output { text-align: right; color: var(--accent); font-variant-numeric: tabular-nums }
 .reading { font-weight: 650; margin-bottom: .35em; font-variant-numeric: tabular-nums }
 .bars { display: grid; gap: 12px; font-size: .94rem }
 .bars .row { grid-template-columns: minmax(78px, 28%) minmax(0, 1fr) minmax(55px, auto); font-variant-numeric: tabular-nums }
 .row strong { text-align: right }
-.bars .row div { position: relative; background: #dce9e4; height: 14px }
+.bars .row div { position: relative; background: var(--rule); height: 14px }
 .bars b, .bars i { position: absolute; height: 100%; background: var(--accent) }
 .bars i { width: 1px; background: var(--ink) }
-main:has(.chapter) { padding-top: clamp(16px, 2.2vw, 32px); width: min(86%, 740px) }
-.chapter { margin: 26px 0; line-height: 1.7 }
-.chapter p, .task { text-wrap: pretty }
-.chapter h3 { font-size: 1.28rem; margin-top: 1.9em }
-.unitLine { font-weight: 640; color: var(--muted); margin-bottom: 8px; font-size: .94rem }
-.unitLine + .tabs { margin-bottom: 18px }
-.unitLine ~ h1 { font-size: clamp(1.94rem, 3.75vw, 2.78rem); margin: 12px 0 20px }
-.lessonHeading, .turnPage { display: flex; gap: 10px; justify-content: space-between; align-items: center }
-.lessonHeading button { font-size: .86rem; color: var(--muted) }
-.eyebrow { font-size: .8rem; line-height: 1.25; font-weight: 680; color: var(--accent); letter-spacing: .028em; margin: 0 0 10px }
-.lessonHeading .eyebrow { margin: 0; font-variant-numeric: tabular-nums }
-#steps { display: flex; margin: -4px -2px 0 }
-#steps button { flex: 1; min-width: 0; min-height: 24px; padding: 0 2px; border: none; background: transparent }
-#steps button::before { content: ""; display: block; height: 5px; background: #dce6e2; border-radius: 4px }
-#steps .started::before { background: #96c8b9 }
-#steps .done::before { background: var(--accent) }
-#steps [aria-current]::before, #steps button:hover::before { background: #b86814; height: 8px }
-.turnPage { margin-top: 14px; align-items: stretch }
-.turnPage button { padding-block: 14px }
-.turnPage .primary { margin-left: auto; text-align: left }
-.turnPage button:first-child:not(.primary) { flex: 0 0 auto }
-#stepStatus { margin-top: 30px; border-top: 1px solid var(--rule); padding-top: 20px }
-#contents button small:not(.sr) { display: block; margin-top: 4px; font-weight: 460; font-size: .77rem; color: var(--muted) }
-.lessonList { list-style: none; margin: 12px 0; padding: 0 }
-.lessonList li { margin: 0; padding: 0 }
-#panel .lessonList button { display: flex; width: 100%; align-items: center; gap: 12px; text-align: left; border: none; padding: 9px; font-size: .95rem }
-#panel .lessonList button[aria-current] { background: var(--wash); color: var(--accent) }
-#contents .lessonList { margin: 6px 0 15px 17px; padding-left: 6px; border-left: 1px solid #c3d5cc }
-#contents .lessonList button { min-height: 36px; font-size: .82rem; padding: 7px; gap: 6px; color: var(--muted) }
-#contents .lessonList [aria-current] { color: var(--accent); background: #fff; box-shadow: inset 3px 0 0 var(--accent); border-radius: 0 5px 5px 0 }
-.lessonList button span { font-variant-numeric: tabular-nums; font-size: .8rem; min-width: 22px }
-#contents .lessonList .done span, .lessonList .done span { color: var(--accent); font-weight: 700 }
-.foundLesson { width: 100%; text-align: left; padding: 12px; border: 0; border-bottom: 1px solid var(--rule) }
-.foundLesson small { display: block; font-size: .8rem; color: var(--muted); margin-bottom: 4px }
-.notebook p { margin: 5px 0 0 }
-.notebook, .sources { margin: 9px 0 15px; padding: 2px 0 8px; border-bottom: 1px solid var(--rule) }
-.notebook textarea { margin: 8px 0 0 }
-.practice { margin-block: 30px; padding: clamp(17px,3vw,26px); border: 1px solid #dfd8c2; background: #fffcf3; border-radius: 12px; line-height: 1.5; font-size: 1rem }
-.practice .eyebrow { color: #835112; display: flex; align-items: center; gap: 8px }
-.practice .eyebrow::before { content: ""; width: 14px; height: 14px; background: #d58624; clip-path: polygon(50% 0,66% 34%,100% 50%,66% 66%,50% 100%,34% 66%,0 50%,34% 34%) }
-.practice .task { font-size: 1.11rem; font-weight: 585; line-height: 1.45; margin-block: 6px 14px }
-.practice .choice { background: white; padding: 12px 14px; margin-block: 8px }
-.practice .choice:hover, .practice .choice:has(:checked) { border-color: var(--accent); background: var(--wash) }
-.practice .actions { margin: 14px 0 0 }
-.practice .actions button { min-width: 90px }
-.practice .numberInput { font-size: .87rem; color: var(--muted); margin-top: 4px }
-.practice .numberInput input { display: block; max-width: 320px; margin: 6px 0 0; color: var(--ink); font-weight: 450 }
-.practice .bank { padding: 12px 12px 12px 34px; background: #f4efdf; border-radius: 8px }
-.practice li { margin: 5px 0 }
-.match { padding: 6px 0; margin: 5px 0 }
-.match legend { font-weight: 580; line-height: 1.35 }
-.match div { display: flex; gap: 6px; flex-wrap: wrap }
-.match label { position: relative; margin: 0; cursor: pointer }
-.match label input { position: absolute; opacity: 0; margin: 0; width: 100%; height: 100%; cursor: pointer }
-.match label span:first-of-type { display: grid; width: 46px; height: 42px; place-items: center; background: white; border: 1px solid #b4c7c0; border-radius: 7px }
-.match label:hover span:first-of-type { border-color: var(--accent) }
-.match input:checked + span { color: white; background: var(--accent); border-color: var(--accent) }
-.match input:focus-visible + span { outline: 3px solid #1e8e79; outline-offset: 2px }
-.pool, .arranged { display: grid; gap: 7px }
-.arranged:not(:empty) { border-bottom: 1px dashed #cbc4ac; margin-bottom: 10px; padding-bottom: 10px }
-.arranged button, .pool button { text-align: left; display: flex; align-items: center; gap: 12px; font-weight: 500; padding: 11px 14px }
-.arranged button { background: var(--wash); border-color: #91b6a6 }
-.arranged button b { color: var(--accent); font-variant-numeric: tabular-nums }
-.arranged button span { color: var(--muted); margin-left: auto }
-.result:empty { display: none }
-.result, .clue { margin: 16px 0 0; padding-top: 12px; border-top: 1px solid #d9d2bb }
-.result:focus { outline: none }
-.result p, .result details { margin: 6px 0 }
-.result strong { color: #805119 }
-.practice.solved { background: #edf8f2; border-color: #b4d8c9 }
-.practice.solved .eyebrow, .practice.solved .result strong { color: var(--accent) }
-.practice.solved .eyebrow::before { background: var(--accent) }
-.solved .result { border-color: #bdd9cd }
-.verdict { display: block; margin-bottom: 12px }
 .plot > table { margin: 0 }
 .plot > table td { vertical-align: top }
 .plot > table th { text-align: left }
-.plot td.changed { background: #ffedb9; font-weight: 630 }
+.plot td.changed { background: var(--highlight); font-weight: 630 }
 .explorer label { display: flex; justify-content: space-between; gap: 12px }
 .comparison { align-items: center; flex-wrap: wrap; margin-bottom: 12px }
 .comparison select { max-width: 100%; width: auto; margin: 0; color: var(--accent) }
 .explorer details:last-child { margin-bottom: 0 }
 .explorer input[type=range] { padding: 0; background: transparent; min-height: 34px; margin: 0 }
 .explorer .slider { gap: 15px }
-.target { border-top: 1px dashed #bad1c9; padding-top: 14px }
+.target { border-top: 1px dashed var(--axis); padding-top: 14px }
 .target strong, .target [role=status] { color: var(--accent); font-weight: 650 }
 .target p { margin: 6px 0 12px }
 .target p:empty { display: none }
 .timeline { display: flex; text-align: center; font-size: .92rem; font-variant-numeric: tabular-nums }
-.timeline div { min-width: 0; border-right: 2px solid white; border-radius: 5px; padding: 12px 1px; background: #d5eae0; color: #064a3d }
-.timeline div.band0 { background: #ffe6b4; color: #713e08 }
-.timeline div.band2 { background: #e6e2f3; color: #4a3f74 }
+.timeline div { min-width: 0; border: 1px solid var(--field); border-radius: 5px; padding: 12px 1px; background: var(--wash); color: var(--accent) }
+.timeline div.band0 { background: var(--highlight); color: var(--ochre) }
+.timeline div.band2 { background: var(--series-bg); color: var(--series) }
 .timeline span { display: block; font-size: .83rem; font-weight: 640 }
 .elapsed { margin: 10px 0 0; font-variant-numeric: tabular-nums; text-align: right }
 @media (prefers-reduced-motion: no-preference) {
-  .solved .verdict { animation: acknowledge .24s ease-out }
+  .solved .verdict { animation: acknowledge .18s cubic-bezier(.22,1,.36,1) }
   @keyframes acknowledge { from { opacity: .35; transform: translateY(4px) } }
 }
-@media (max-width: 860px) {
+@media (max-width: 900px) {
+  :root { --header: 60px }
   .shell { display: block }
-  #rail { display: none; position: fixed; left: 0; top: 70px; height: calc(100dvh - 70px); width: 100%; z-index: 2 }
+  #rail { display: none; position: fixed; left: 0; width: 100%; z-index: 2 }
   .expanded #rail { display: flex }
   .expanded { overflow: hidden }
-  .expanded header { position: fixed; top: 0; width: 100%; z-index: 3; background: white }
-  #menu { display: block; margin-right: auto }
-  #location { display: none }
-  main, main:has(.chapter), footer, .alert { width: calc(100% - 36px) }
-  header { gap: 7px; padding: 12px 14px; min-height: 70px }
-  header button { padding: 8px; font-size: .84rem }
-  .opening { padding: 18px }
-  .tabs { gap: 4px 16px }
-  .tabs button { font-size: .87rem }
-  article { font-size: 1.01rem }
-  th, td { padding: 7px 10px }
+  #menu { display: inline-flex; margin-right: auto }
+  #title { display: none }
+  .masthead { gap: 4px; padding-inline: 18px }
+  .masthead button { padding-inline: 9px }
+  .masthead #theme { margin-right: -8px }
+  main, footer, .alert { width: min(calc(100% - 48px), var(--column)) }
+  .books a { grid-template-columns: 8.75rem minmax(0, 1fr); gap: 20px 30px }
+  .resume { flex-wrap: wrap; gap: 10px 16px }
 }
-@media (max-width: 540px) {
-  .lessonHeading button { font-size: .81rem }
-  .unitLine { font-size: .85rem }
+@media (max-width: 640px) {
+  .library .masthead, .library main, .library footer, .library .alert, main, footer, .alert { width: calc(100% - 40px) }
+  .library .masthead { min-height: 72px }
+  .library #desk { min-height: calc(100dvh - 72px) }
+  .library main { padding-top: 40px }
+  .library h1 { font-size: 2.05rem; margin-bottom: 28px }
+  .books a { grid-template-columns: 26% minmax(0, 1fr); gap: 20px; padding-bottom: 28px }
+  .books li + li a { padding-top: 28px }
+  .cover { grid-row: 1 }
+  .bookTitle { align-self: center }
+  .bookTitle h2 { font-size: 1.5rem }
+  .pace { font-size: .85rem; text-wrap: balance }
+  .synopsis, .resume { grid-column: 1 / -1 }
+  .resume { flex-direction: column-reverse; align-items: start; gap: 16px }
+  .resume .primary { justify-content: center; width: 100% }
+  .masthead { padding-inline: 12px; gap: 0 }
+  .masthead button, .allCourses { padding-inline: 7px; font-size: .875rem }
+  .allCourses { padding-left: 0; gap: 4px }
+  body:not(.library) #theme span { display: none }
+  body:not(.library) #theme { min-width: 40px }
+  main { padding-block: 26px 36px }
+  main:has(.chapter) { padding-top: 9px }
+  h1 { font-size: 2rem }
+  .prompt { font-size: 1.6rem }
+  article { font-size: 1.15rem; margin: 24px 0 }
+  article h2 { font-size: 1.5rem }
+  article h3 { font-size: 1.3rem }
+  .tabs { gap: 0 15px; margin-bottom: 19px }
+  .tabs button { font-size: .875rem }
+  .opening, .practice, dialog { padding: 18px }
+  th, td { padding: 7px 10px }
+  .lessonHeading button, .lessonHeading .eyebrow { font-size: .83rem }
   .turnPage { flex-direction: column-reverse }
   .turnPage .primary { margin: 0; text-align: center }
   .practice .task { font-size: 1.035rem }
-  .practice .choice { font-size: .95rem }
-  .plot { padding: 14px 8px }
-  .plot svg { font-size: 21px }
+  .practice .choice { font-size: .97rem }
+  .plot { padding: 14px 10px }
+  .plot svg { font-size: 22px }
+  .explorer label { flex-wrap: wrap }
+  .explorer output { text-align: left }
+  .timeline span { font-size: .78rem }
+  .timeline div { padding-inline: 0 }
+}
+@media (max-width: 400px) {
+  .masthead button, .allCourses { font-size: .82rem; padding-inline: 5px }
+  .allCourses { padding-left: 0 }
+  .longLabel { display: none }
+  #tools > span::first-letter { text-transform: uppercase }
+  .tabs { gap: 0 13px }
+  .tabs button { font-size: .83rem }
 }
 @media print {
+  :root, :root[data-theme] { color-scheme: light }
   .shell { display: block }
-  #rail, header, .tabs, .actions, button, footer { display: none }
+  #rail, header, .tabs, .actions, button, footer, .skip { display: none }
   main { width: 100% }
   pre { white-space: pre-wrap }
 }
 </style>
 </head>
-<body>
-<a class="skip" href="#main">Skip to lesson</a>
+<body class="library">
+<a class="skip" href="#main">Skip to content</a>
+<header>
+  <div class="masthead">
+    <div class="brand">
+      <svg viewBox="0 0 36 30" width="34" height="28" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true">
+        <path d="M18 26C14 22 8 21 2 21V5c6 0 12 2 16 6 4-4 10-6 16-6v16c-6 0-12 1-16 5Z"/>
+        <path d="M18 26V11M6 1c4 .5 9 2.5 12 6 3-3.5 8-5.5 12-6"/>
+      </svg>Study
+    </div>
+    <a class="allCourses" href="#courses"><span aria-hidden="true">←</span> Courses</a>
+    <span id="title"></span>
+    <button id="menu" aria-controls="rail" aria-expanded="false">Contents</button>
+    <button id="review">Review</button>
+    <button id="tools" aria-label="Study tools"><span><span class="longLabel">Study </span>tools</span></button>
+    <button id="theme" type="button">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" aria-hidden="true">
+        <g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></g>
+        <path class="moon" d="M20.8 14A9 9 0 0 1 10 3.2 9 9 0 1 0 20.8 14Z"/>
+      </svg><span>Light mode</span>
+    </button>
+  </div>
+</header>
 <div class="shell">
   <aside id="rail">
-    <div class="brand"><span aria-hidden="true"></span>Course Builder</div>
-    <h2 id="title"></h2>
-    <div id="pace"></div>
+    <h2>Contents</h2>
     <div id="meter"></div>
     <nav id="contents" aria-label="Course contents"></nav>
   </aside>
   <div id="desk">
-    <header>
-      <button id="menu" aria-controls="rail" aria-expanded="false">Contents</button>
-      <span id="location"></span>
-      <button id="review"></button>
-      <button id="tools">Study tools</button>
-    </header>
     <p id="warning" class="alert" role="alert" hidden></p>
     <main id="main" tabindex="-1"></main>
-    <footer>Course Builder · <a href="https://polyformproject.org/licenses/noncommercial/1.0.0.txt" target="_blank" rel="noopener noreferrer">PolyForm Noncommercial 1.0.0</a></footer>
+    <footer>Progress stays in this browser. <a href="https://polyformproject.org/licenses/noncommercial/1.0.0.txt" target="_blank" rel="noopener noreferrer">Reader license</a></footer>
   </div>
 </div>
 <dialog id="panel" aria-labelledby="panelTitle">
@@ -318,7 +520,7 @@ main:has(.chapter) { padding-top: clamp(16px, 2.2vw, 32px); width: min(86%, 740p
   <div id="panelBody"></div>
 </dialog>
 <noscript>Enable JavaScript to open this offline reader. The course folder also contains the source lessons in Markdown.</noscript>
-<script type="application/json" id="course">{"id":"clear-instructions","title":"Writing clear instructions","goal":"Turn an ambiguous notice into instructions someone can follow, then test your revision against the original facts.","pace":"Two hours including later practice","guide":"\u003ch2>Your editing desk\u003c/h2>\n\u003cp>Each unit has two short lessons. Start with \u003cstrong>Opening question and notes\u003c/strong>. Try the small problems as you go. Practice hints and retries stay separate from your quiz score. Use \u003cstrong>Check progress\u003c/strong> to record what you changed and why.\u003c/p>\n\u003cp>Use 20 minutes for the first unit's lessons, 10 for the quiz, 20 for its workshop and 5 for the independent case. Next time spend 10 minutes on the second unit's lessons and quiz, 10 on its workshop, 20 on the project, 10 on the test and 5 on its independent case. Leave 5 minutes per unit for a different case in Review seven days after your first successful attempt. That adds up to two hours.\u003c/p>\n\u003cp>For a deeper challenge, ask a reader to act on your notice using a made-up case. Record where they hesitated, revise one line and test a different reader. Keep identifying details out of your study log.\u003c/p>\n","units":[{"id":"actors","title":"Who needs to do what?","section":"Editing for action","opening":"“Badges must be returned by noon.” Who returns the badge, and where? Which details can you safely infer?","pages":[{"id":"handoff","title":"Catch the missing handoff","checks":[{"prompt":"Which detail must come from the organizer, rather than the original sentence?","choices":["There are headphones","Collection happens after the tour","The guide accepts the headphones at the exit"],"answer":"The guide accepts the headphones at the exit","feedback":["Look at the object named in the notice.","Following means after in this sentence.","The notice never names the person or place."],"hint":"Cover the second sentence above. What disappears?","why":"Only the organizer confirms who takes the headphones and where. A plausible location can still send someone the wrong way.","key":"practice-728a33773890e6a7"},{"prompt":"Match each part of the new sign to its job.","pairs":[["After the tour","When to act"],["Return","Action"],["The guide","Recipient"],["At the exit","Place"]],"hint":"Imagine acting out the sentence with two people and a doorway.","why":"Time and place tell the visitor when and where to act. The verb says what to do. The recipient takes the object.","key":"practice-87be42fd1f69b0d7"}],"experiments":[],"html":"\u003cp>A museum organizer writes “Collection of headphones will take place following the tour.” The guide has confirmed that visitors hand them to the guide at the exit. Imagine leaving the last room holding a headset. What would make you stop walking and look around?\u003c/p>\n\u003csection data-check=\"0\">\u003c/section>\u003cp>The visitor needs an action. Turn the noun \u003cem>collection\u003c/em> into a verb, phrase it from the visitor's side and put the confirmed details back. One possible sign reads \u003cstrong>After the tour, return your headphones to the guide at the exit.\u003c/strong> The command addresses the visitor directly.\u003c/p>\n\u003csection data-check=\"1\">\u003c/section>"},{"id":"unknown","title":"Leave a mystery unsolved","checks":[{"prompt":"Which statement is safe to publish using just the host's report?","choices":["The projector was damaged overnight.","A staff member broke the projector.","Repairs will finish today."],"answer":"The projector was damaged overnight.","feedback":["This retains both known facts.","The report names nobody.","There is no repair schedule in the report."],"hint":"Can you point to the words supporting every assertion?","why":"You know the equipment and time window. It is fine to leave the actor unnamed when you do not know who acted.","key":"practice-c2b44b4de0a92880"},{"prompt":"A deadline is known, but the submission destination is missing. Arrange this particular verification process in dependency order.","order":["Identify the gap in the original","Ask the organizer about that gap","Use the confirmed destination in a new draft","Test that draft with a newcomer"],"hint":"Which detail must be confirmed before you can put it in a new draft?","why":"The question depends on the gap, the rewrite depends on the answer and the newcomer needs a draft to try.","key":"practice-9286a31b7d3043a6"}],"experiments":[],"html":"\u003cp>A workshop host says “The projector was damaged overnight.” A volunteer wants to rewrite this as “The night crew damaged the projector.” That wording assigns blame without evidence. Imagine the projector fell when a shelf broke.\u003c/p>\n\u003csection data-check=\"0\">\u003c/section>\u003cp>When you need a reader to act, separate the known action from a missing fact. A studio says payment is due before class. It confirms each participant pays at reception. Try addressing the participant with a single verb. Test the sentence against a visitor who arrives with no idea where to pay.\u003c/p>\n\u003csection data-check=\"1\">\u003c/section>\u003cp>Return to the badge notice in the opening question. Departing volunteers hand badges to the front desk. Draft the sign from the volunteer's point of view and keep the original deadline.\u003c/p>\n"}],"sources":"\u003cp>The \u003ca href=\"https://www.archives.gov/federal-register/write/legal-docs/clear-writing.html\" target=\"_blank\" rel=\"noopener noreferrer\">National Archives writing guide\u003c/a> offers more examples of active verbs and how to identify the actor.\u003c/p>\n","questions":[{"prompt":"A sign addresses departing cyclists. Staff accept keys at the gate. Which line makes the handoff clear?","choices":["Keys are collected at departure.","Return your key to staff at the gate.","Leave your key on the desk."],"answer":"Return your key to staff at the gate.","hint":"Find the only line that names the recipient and the confirmed location.","why":"The command addresses the cyclist and identifies both staff and gate. A desk was never confirmed.","key":"2235c8d4fb71c11b"},{"prompt":"The sender writes “A decision was made to close the room.” You only know it is closed. What could you tell a visitor, and what would you still need to ask?","hint":"Separate what matters now from an unknown detail about reopening.","why":"“The room is closed” gives the confirmed status. Ask the organizer when it will reopen or where visitors should go. Credit a clear status, a useful question and no invented detail.","key":"564b48214979fb15"},{"prompt":"Rewrite “Completion of the form is required before check-in.” Address the guest directly and preserve the timing.","hint":"Start with the verb inside the noun completion.","why":"“Complete the form before check-in.” Accept equivalent wording with a clear action, the form, and the deadline.","key":"f36d34aca9ffa9cd"}],"cases":[{"prompt":"A library note says “Pickup must be coordinated by Friday.” The organizer confirms borrowers arrange pickup with the desk by Friday, but collection can happen next week. Write the instruction and explain one tempting change that would alter it.","criteria":["Address the borrower directly, for example “Arrange pickup with the desk by Friday.” Preserve the contact and deadline.","Do not turn the deadline for arranging a time into a deadline for collecting the item. The actual collection may happen next week."],"repair":"Rework “A key needs to be booked by Monday.” Residents contact the caretaker, and collection is Tuesday. Put both actions in the right order.","check":"One option is “Book your key with the caretaker by Monday. Collect it on Tuesday.” Check that the two days govern different verbs.","key":"44343b5a78f9ec2d"},{"prompt":"A message to presenters reads “Slides are to be submitted before the event.” An organizer confirms that presenters email files to the host, who uploads them before the event. The organizer has not said when presenters must send them. Write only the confirmed instructions and one question the organizer still needs to answer.","criteria":["Identify the separate jobs. For example, “Email your slides to the host. The host will upload them before the event.”","Ask for the presenter's submission deadline. A host's upload deadline does not specify how much lead time they need."],"repair":"Draft a two-line note for a rehearsal where musicians reserve seats with the manager, then volunteers label the seats. State who does each job.","check":"An acceptable version is “Musicians, reserve your seats with the manager. Volunteers will label the reserved seats.” No invented deadline is needed.","key":"7046effd0bb9fd29"}],"cards":[{"front":"How can you check whether an instruction names the actor?","back":"Ask who would act after reading it. An imperative can address the reader directly.","key":"0bef0d7e1566793d"},{"front":"When might naming an actor hurt accuracy?","back":"When their identity is unknown and naming them would be guesswork.","key":"e4f472c008463aca"}],"workshop":"\u003ch1>Workshop · A handoff that a visitor can follow\u003c/h1>\n\u003cp>\u003cstrong>20 minutes.\u003c/strong> A notice says “Collection is due at closing.” The organizer confirms that guests \u003cstrong>return\u003c/strong> headsets and the librarian \u003cstrong>collects\u003c/strong> them at the west desk. A visitor needs “Return your headset to the librarian at the west desk by closing.” The librarian needs a different verb.\u003c/p>\n\u003cp>Spend five minutes rewriting the message from the librarian’s point of view. Underline the action. Then remove the location. Could a new hire now carry out the task?\u003c/p>\n\u003cblockquote>\n\u003cp>\u003cstrong>Hint.\u003c/strong> An action can involve two people. Check which one will read the sign before choosing the verb.\u003c/p>\n\u003c/blockquote>\n\u003cp>\u003cstrong>Ten minutes.\u003c/strong> Start with a blank page. A guide lends a sketchbook to each visitor. At 4 pm, each visitor takes the book to the studio desk. An assistant checks its number and marks the return log. Write one note for visitors and one for assistants. Deliberately give one action to the wrong person in a copy. Read both copies as a first-time visitor and identify where the outcome changes.\u003c/p>\n\u003cp>\u003cstrong>Five minutes.\u003c/strong> Save the two corrected notes, the mistaken version and a sentence explaining the consequence. Read each instruction once without the brief. Can the reader name the action, time, place and their responsibility without inventing facts? Bring this test to the final project.\u003c/p>\n"},{"id":"conditions","title":"What must survive a rewrite?","section":"Editing for action","opening":"A notice says “Email only if you need a locker.” Would “Email to confirm your place” send the same people to their inboxes?","pages":[{"id":"boundary","title":"Test the person on the boundary","checks":[{"prompt":"Three guests arrive at 5 pm, 6 pm and 7 pm. How many must call under the original rule?","answer":1,"hint":"Exactly six is on the boundary. Which arrivals are later?","why":"Only the 7 pm arrival is after 6 pm. Removing the condition would create two unnecessary calls.","key":"practice-1ca9f88b3f8752c3"},{"prompt":"Which revision first changes the decision at exactly 6 pm, while keeping 5 and 7 pm unchanged?","choices":["Call after 6 pm","Call at or after 6 pm","Call on arrival"],"answer":"Call at or after 6 pm","feedback":["The boundary stays outside.","Including exactly 6 pm is the only change.","A 5 pm guest would also start calling."],"hint":"Make a separate yes or no decision at each time.","why":"At or after includes the boundary. Dropping the condition entirely would also change the decision for an early arrival.","key":"practice-6ded0da5530a2751"}],"experiments":[],"html":"\u003cp>In \u003ca href=\"#main\" data-go=\"0\" data-tab=\"lesson\" data-lesson=\"handoff\">the handoff lesson\u003c/a> you found the person and action. Now test \u003cstrong>who should do nothing\u003c/strong>.\u003c/p>\n\u003cp>A venue writes “Only guests arriving after 6 pm need to call the desk.” A short draft says “Call the desk on arrival.” Imagine a guest at 5 pm. The original requires no call. The draft does.\u003c/p>\n\u003csection data-check=\"0\">\u003c/section>\u003csection id=\"explorer\">\u003c/section>\u003cp>Try \u003cstrong>If you arrive after 6 pm, call the desk. Otherwise, no call is needed.\u003c/strong> Run the early, exact and late cases again. Keep the wording that preserves all three decisions.\u003c/p>\n\u003csection data-check=\"1\">\u003c/section>"},{"id":"exception","title":"Test a rule with a borrower","checks":[{"prompt":"Match each detail to the part of the club rule it preserves.","pairs":[["Borrowing a brush","Condition"],["Wash it","Action"],["Before you leave","Deadline"]],"hint":"Ask who, what and when.","why":"The condition selects the borrowers. Only they owe the action. The deadline tells them when it must be finished.","key":"practice-e1a7c8854991aa81"},{"prompt":"Six members brought their own brushes. Two others borrowed club brushes. How many extra people would the sign address if it required every member to wash a brush?","answer":6,"hint":"Compare everyone with just the borrowers.","why":"The original addresses 2 people and the revision addresses 8. Six additional people would be asked to act.","key":"practice-8a00badbb3131480"}],"experiments":[],"html":"\u003cp>An art club says “It is requested that in the event of borrowing a brush, members wash it before departure.” A member brings a personal brush and a second member borrows one. Ask each person to perform your draft literally.\u003c/p>\n\u003csection data-check=\"0\">\u003c/section>\u003cp>Try removing just the phrase about borrowing. Your notice may now send someone to wash a personal brush. A useful test includes one reader on each side of the condition. Keep the exact boundary if time or quantity is involved.\u003c/p>\n\u003csection data-check=\"1\">\u003c/section>\u003cp>Write a sign for the art club. Before you open the quiz, explain how each person knows what to do.\u003c/p>\n"}],"sources":"\u003cp>The \u003ca href=\"https://www.archives.gov/open/plain-writing/10-principles.html\" target=\"_blank\" rel=\"noopener noreferrer\">National Archives plain language checklist\u003c/a> offers additional ways to test the organization of your notice.\u003c/p>\n","visual":{"title":"Count who has to call","prompt":"Three guests arrive at 5, 6 and 7 pm. The first has arrived. How many unnecessary calls will there be when the second arrives? What about the third?","control":"Guests counted","goal":"Find the earliest point at which changing the sign has produced two extra calls.","hint":"Draw one mark per phone call. Exactly 6 pm is still on time.","frames":[{"label":"5 pm","hit":false,"bars":[["Only after 6",0],["Everyone",1]],"reading":"One early arrival, one unnecessary call.","reason":"The new wording changes the action for the very first guest."},{"label":"5 and 6 pm","hit":true,"bars":[["Only after 6",0],["Everyone",2]],"reading":"Two arrivals, two unnecessary calls.","reason":"Exactly 6 pm still falls outside the original condition."},{"label":"5, 6 and 7 pm","hit":false,"bars":[["Only after 6",1],["Everyone",3]],"reading":"Three arrivals, two unnecessary calls.","reason":"The 7 pm guest calls either way. The extra work comes entirely from earlier arrivals."}]},"questions":[{"prompt":"A room closes to new arrivals after 4 pm. Of 3:30, 4:00, 4:01 and 4:30 pm, how many arrivals are too late?","answer":2,"hint":"Test the boundary separately.","why":"Exactly 4 pm is allowed. Only 4:01 and 4:30 are after the cutoff.","key":"07b81be698457374"},{"prompt":"“Only guests who need a chair should register.” Which edit preserves who registers?","choices":["Register to attend.","Register if you want a chair or a table.","If you need a chair, register. Otherwise skip registration."],"answer":"If you need a chair, register. Otherwise skip registration.","hint":"Invent one guest who will stand.","why":"The other versions change the set of people who register.","key":"db21a3a5dc169de3"},{"prompt":"Give two cases that expose the error in changing “Before Friday” to “By the end of Friday”.","hint":"Use one time both versions allow and one on the disputed day.","why":"Thursday noon qualifies for both. Friday noon qualifies only for the revision. Credit two cases with the comparison, including a case that exposes the change.","key":"cf42f4833f73c1a7"}],"cases":[{"prompt":"A bike shop sign says “If you are bringing a guest, arrive before 9 am. Everyone else should arrive at 9 am.” A proposed edit says “Everyone should arrive by 9 am.” Test a guest arriving at 9 and a solo rider arriving at 8:30, then offer a concise replacement.","criteria":["The revised wording permits both arrivals. The original asks the person bringing a guest to arrive earlier and the solo rider to arrive at 9.","Preserve both classes and the strict boundary, for example “Bringing a guest? Arrive before 9 am. Riding alone? Arrive at 9 am.”"],"repair":"Write a notice based on “Staff may enter from 8. Visitors enter after 8.” Test exactly 8.","check":"At 8, staff may enter but visitors must wait. A revision losing that distinction changes access.","key":"881491efd8caee99"},{"prompt":"A museum charges a workshop fee for everyone except members who registered in advance. A draft says “Members attend free.” Write a replacement, then test a walk-in member and a nonmember with a reservation.","criteria":["A correct draft preserves both requirements, for example “Pay the workshop fee unless you’re a member who registered in advance.”","Both specified visitors pay. An advance reservation alone is insufficient, and membership alone is insufficient."],"repair":"Now the museum changes the rule. Either membership or advance registration qualifies. Rewrite and test the same two visitors.","check":"Both now qualify. One safe version is “The workshop is free if you are a member or registered in advance. Everyone else pays the workshop fee.”","key":"4cb9208a1c371d03"}],"cards":[{"front":"How can you test an instruction with an exception?","back":"Try a reader on each side of the condition, then test the boundary.","key":"c786b08007bc71d9"},{"front":"What can a shorter notice accidentally change?","back":"Who acts, what they do, the deadline or an exception.","key":"8bf8cf333ee23a24"}],"workshop":"\u003ch1>Workshop · Catch a tiny edit with a big effect\u003c/h1>\n\u003cp>\u003cstrong>10 minutes.\u003c/strong> Reuse the reader-and-action test from \u003ca href=\"#main\" data-go=\"0\" data-tab=\"workshop\">your first workshop\u003c/a>. This time add a condition. Suppose a cafeteria offers a drink to anyone with a mug \u003cstrong>and\u003c/strong> a ticket. Changing “and” to “or” wrongly includes a mug holder without a ticket.\u003c/p>\n\u003cp>\u003cstrong>Build, 5 minutes.\u003c/strong> A studio lends brushes free to members who bring a deposit. Everyone else pays a rental fee. Write the sign from a blank page. Make a four-row table by crossing membership with having a deposit. In each row, record whether the person owes the fee.\u003c/p>\n\u003cblockquote>\n\u003cp>\u003cstrong>Hint.\u003c/strong> Start with someone who has exactly one of the two qualifications. Then try the other single qualification.\u003c/p>\n\u003c/blockquote>\n\u003cp>\u003cstrong>Break and repair, 5 minutes.\u003c/strong> Cross out one condition, locate the newly misdirected reader and restore the rule. Keep the final sign, your table and the smallest counterexample to your broken draft. Only the member with a deposit qualifies for free rental. Use a similar table to challenge your project sign.\u003c/p>\n","project":"\u003ch1>Project · The tool library\u003c/h1>\n\u003cp>Turn this desk memo into a sign of 35 words or fewer.\u003c/p>\n\u003cblockquote>\n\u003cp>All tools go to the side counter by 5 pm. If the tool is damaged, the borrower must also tell a staff member. The drop box is for books only.\u003c/p>\n\u003c/blockquote>\n\u003cp>Spend 10 minutes drafting, 5 testing an undamaged drill and a damaged saw, and 5 revising. Save both drafts and a note about one change.\u003c/p>\n\u003cp>Give one point each for the correct return location, deadline, conditional damage report and book-only restriction. Aim for 4/4 within the word limit. If you lose a point, use that case to revise and retest. Record your final sign and evidence below.\u003c/p>\n","exam":"\u003ch1>Test · Directions at a festival\u003c/h1>\n\u003cp>Work alone for six minutes. A host confirms that all performers collect a pass at the green tent before rehearsal. Only those carrying equipment must also sign the equipment log.\u003c/p>\n\u003col>\n\u003cli>Draft a two-sentence notice to performers.\u003c/li>\n\u003cli>Predict the actions of a singer with no equipment and a drummer carrying a drum.\u003c/li>\n\u003cli>A volunteer wants to add “by noon”. Explain what you would do with this suggestion.\u003c/li>\n\u003c/ol>\n\u003cp>Use four minutes after submission to compare and revise.\u003c/p>\n","key":"\u003ch2>Marking guide\u003c/h2>\n\u003cp>One possible notice is “Before rehearsal, collect your pass at the green tent. If you brought equipment, also sign the equipment log.”\u003c/p>\n\u003cul>\n\u003cli>Two points for the shared instruction including who, action, place and time. Give one if a single element is missing.\u003c/li>\n\u003cli>One point for limiting the log to those with equipment.\u003c/li>\n\u003cli>One point for testing both cases. Both get passes. Only the drummer signs the log.\u003c/li>\n\u003cli>One point for deferring the noon deadline until confirmed.\u003c/li>\n\u003c/ul>\n\u003cp>Aim for 4/5 with no false deadline or condition. If needed, rewrite for a new festival where only visiting performers sign the log, then check a local and a visitor.\u003c/p>\n"}]}</script>
+<script type="application/json" id="course">[{"id":"clear-instructions","title":"Writing clear instructions","goal":"Turn an ambiguous notice into instructions someone can follow, then test your revision against the original facts.","pace":"Two hours including later practice","guide":"\u003ch2>Your editing desk\u003c/h2>\n\u003cp>Each unit has two short lessons. Start with \u003cstrong>Opening question and notes\u003c/strong>. Try the small problems as you go. Practice hints and retries stay separate from your quiz score. Use \u003cstrong>Check progress\u003c/strong> to record what you changed and why.\u003c/p>\n\u003cp>Use 20 minutes for the first unit's lessons, 10 for the quiz, 20 for its workshop and 5 for the independent case. Next time spend 10 minutes on the second unit's lessons and quiz, 10 on its workshop, 20 on the project, 10 on the test and 5 on its independent case. Leave 5 minutes per unit for a different case in Review seven days after your first successful attempt. That adds up to two hours.\u003c/p>\n\u003cp>For a deeper challenge, ask a reader to act on your notice using a made-up case. Record where they hesitated, revise one line and test a different reader. Keep identifying details out of your study log.\u003c/p>\n","units":[{"id":"actors","title":"Who needs to do what?","section":"Editing for action","opening":"“Badges must be returned by noon.” Who returns the badge, and where? Which details can you safely infer?","pages":[{"id":"handoff","title":"Catch the missing handoff","checks":[{"prompt":"Which detail must come from the organizer, rather than the original sentence?","choices":["There are headphones","Collection happens after the tour","The guide accepts the headphones at the exit"],"answer":"The guide accepts the headphones at the exit","feedback":["Look at the object named in the notice.","Following means after in this sentence.","The notice never names the person or place."],"hint":"Cover the second sentence above. What disappears?","why":"Only the organizer confirms who takes the headphones and where. A plausible location can still send someone the wrong way.","key":"practice-728a33773890e6a7"},{"prompt":"Match each part of the new sign to its job.","pairs":[["After the tour","When to act"],["Return","Action"],["The guide","Recipient"],["At the exit","Place"]],"hint":"Imagine acting out the sentence with two people and a doorway.","why":"Time and place tell the visitor when and where to act. The verb says what to do. The recipient takes the object.","key":"practice-87be42fd1f69b0d7"}],"experiments":[],"html":"\u003cp>A museum organizer writes “Collection of headphones will take place following the tour.” The guide has confirmed that visitors hand them to the guide at the exit. Imagine leaving the last room holding a headset. What would make you stop walking and look around?\u003c/p>\n\u003csection data-check=\"0\">\u003c/section>\u003cp>The visitor needs an action. Turn the noun \u003cem>collection\u003c/em> into a verb, phrase it from the visitor's side and put the confirmed details back. One possible sign reads \u003cstrong>After the tour, return your headphones to the guide at the exit.\u003c/strong> The command addresses the visitor directly.\u003c/p>\n\u003csection data-check=\"1\">\u003c/section>"},{"id":"unknown","title":"Leave a mystery unsolved","checks":[{"prompt":"Which statement is safe to publish using just the host's report?","choices":["The projector was damaged overnight.","A staff member broke the projector.","Repairs will finish today."],"answer":"The projector was damaged overnight.","feedback":["This retains both known facts.","The report names nobody.","There is no repair schedule in the report."],"hint":"Can you point to the words supporting every assertion?","why":"You know the equipment and time window. It is fine to leave the actor unnamed when you do not know who acted.","key":"practice-c2b44b4de0a92880"},{"prompt":"A deadline is known, but the submission destination is missing. Arrange this particular verification process in dependency order.","order":["Identify the gap in the original","Ask the organizer about that gap","Use the confirmed destination in a new draft","Test that draft with a newcomer"],"hint":"Which detail must be confirmed before you can put it in a new draft?","why":"The question depends on the gap, the rewrite depends on the answer and the newcomer needs a draft to try.","key":"practice-9286a31b7d3043a6"}],"experiments":[],"html":"\u003cp>A workshop host says “The projector was damaged overnight.” A volunteer wants to rewrite this as “The night crew damaged the projector.” That wording assigns blame without evidence. Imagine the projector fell when a shelf broke.\u003c/p>\n\u003csection data-check=\"0\">\u003c/section>\u003cp>When you need a reader to act, separate the known action from a missing fact. A studio says payment is due before class. It confirms each participant pays at reception. Try addressing the participant with a single verb. Test the sentence against a visitor who arrives with no idea where to pay.\u003c/p>\n\u003csection data-check=\"1\">\u003c/section>\u003cp>Return to the badge notice in the opening question. Departing volunteers hand badges to the front desk. Draft the sign from the volunteer's point of view and keep the original deadline.\u003c/p>\n"}],"sources":"\u003cp>The \u003ca href=\"https://www.archives.gov/federal-register/write/legal-docs/clear-writing.html\" target=\"_blank\" rel=\"noopener noreferrer\">National Archives writing guide\u003c/a> offers more examples of active verbs and how to identify the actor.\u003c/p>\n","questions":[{"prompt":"A sign addresses departing cyclists. Staff accept keys at the gate. Which line makes the handoff clear?","choices":["Keys are collected at departure.","Return your key to staff at the gate.","Leave your key on the desk."],"answer":"Return your key to staff at the gate.","hint":"Find the only line that names the recipient and the confirmed location.","why":"The command addresses the cyclist and identifies both staff and gate. A desk was never confirmed.","key":"2235c8d4fb71c11b"},{"prompt":"The sender writes “A decision was made to close the room.” You only know it is closed. What could you tell a visitor, and what would you still need to ask?","hint":"Separate what matters now from an unknown detail about reopening.","why":"“The room is closed” gives the confirmed status. Ask the organizer when it will reopen or where visitors should go. Credit a clear status, a useful question and no invented detail.","key":"564b48214979fb15"},{"prompt":"Rewrite “Completion of the form is required before check-in.” Address the guest directly and preserve the timing.","hint":"Start with the verb inside the noun completion.","why":"“Complete the form before check-in.” Accept equivalent wording with a clear action, the form, and the deadline.","key":"f36d34aca9ffa9cd"}],"cases":[{"prompt":"A library note says “Pickup must be coordinated by Friday.” The organizer confirms borrowers arrange pickup with the desk by Friday, but collection can happen next week. Write the instruction and explain one tempting change that would alter it.","criteria":["Address the borrower directly, for example “Arrange pickup with the desk by Friday.” Preserve the contact and deadline.","Do not turn the deadline for arranging a time into a deadline for collecting the item. The actual collection may happen next week."],"repair":"Rework “A key needs to be booked by Monday.” Residents contact the caretaker, and collection is Tuesday. Put both actions in the right order.","check":"One option is “Book your key with the caretaker by Monday. Collect it on Tuesday.” Check that the two days govern different verbs.","key":"44343b5a78f9ec2d"},{"prompt":"A message to presenters reads “Slides are to be submitted before the event.” An organizer confirms that presenters email files to the host, who uploads them before the event. The organizer has not said when presenters must send them. Write only the confirmed instructions and one question the organizer still needs to answer.","criteria":["Identify the separate jobs. For example, “Email your slides to the host. The host will upload them before the event.”","Ask for the presenter's submission deadline. A host's upload deadline does not specify how much lead time they need."],"repair":"Draft a two-line note for a rehearsal where musicians reserve seats with the manager, then volunteers label the seats. State who does each job.","check":"An acceptable version is “Musicians, reserve your seats with the manager. Volunteers will label the reserved seats.” No invented deadline is needed.","key":"7046effd0bb9fd29"}],"cards":[{"front":"How can you check whether an instruction names the actor?","back":"Ask who would act after reading it. An imperative can address the reader directly.","key":"0bef0d7e1566793d"},{"front":"When might naming an actor hurt accuracy?","back":"When their identity is unknown and naming them would be guesswork.","key":"e4f472c008463aca"}],"workshop":"\u003ch1>Workshop · A handoff that a visitor can follow\u003c/h1>\n\u003cp>\u003cstrong>20 minutes.\u003c/strong> A notice says “Collection is due at closing.” The organizer confirms that guests \u003cstrong>return\u003c/strong> headsets and the librarian \u003cstrong>collects\u003c/strong> them at the west desk. A visitor needs “Return your headset to the librarian at the west desk by closing.” The librarian needs a different verb.\u003c/p>\n\u003cp>Spend five minutes rewriting the message from the librarian’s point of view. Underline the action. Then remove the location. Could a new hire now carry out the task?\u003c/p>\n\u003cblockquote>\n\u003cp>\u003cstrong>Hint.\u003c/strong> An action can involve two people. Check which one will read the sign before choosing the verb.\u003c/p>\n\u003c/blockquote>\n\u003cp>\u003cstrong>Ten minutes.\u003c/strong> Start with a blank page. A guide lends a sketchbook to each visitor. At 4 pm, each visitor takes the book to the studio desk. An assistant checks its number and marks the return log. Write one note for visitors and one for assistants. Deliberately give one action to the wrong person in a copy. Read both copies as a first-time visitor and identify where the outcome changes.\u003c/p>\n\u003cp>\u003cstrong>Five minutes.\u003c/strong> Save the two corrected notes, the mistaken version and a sentence explaining the consequence. Read each instruction once without the brief. Can the reader name the action, time, place and their responsibility without inventing facts? Bring this test to the final project.\u003c/p>\n"},{"id":"conditions","title":"What must survive a rewrite?","section":"Editing for action","opening":"A notice says “Email only if you need a locker.” Would “Email to confirm your place” send the same people to their inboxes?","pages":[{"id":"boundary","title":"Test the person on the boundary","checks":[{"prompt":"Three guests arrive at 5 pm, 6 pm and 7 pm. How many must call under the original rule?","answer":1,"hint":"Exactly six is on the boundary. Which arrivals are later?","why":"Only the 7 pm arrival is after 6 pm. Removing the condition would create two unnecessary calls.","key":"practice-1ca9f88b3f8752c3"},{"prompt":"Which revision first changes the decision at exactly 6 pm, while keeping 5 and 7 pm unchanged?","choices":["Call after 6 pm","Call at or after 6 pm","Call on arrival"],"answer":"Call at or after 6 pm","feedback":["The boundary stays outside.","Including exactly 6 pm is the only change.","A 5 pm guest would also start calling."],"hint":"Make a separate yes or no decision at each time.","why":"At or after includes the boundary. Dropping the condition entirely would also change the decision for an early arrival.","key":"practice-6ded0da5530a2751"}],"experiments":[],"html":"\u003cp>In \u003ca href=\"#main\" data-go=\"0\" data-tab=\"lesson\" data-lesson=\"handoff\">the handoff lesson\u003c/a> you found the person and action. Now test \u003cstrong>who should do nothing\u003c/strong>.\u003c/p>\n\u003cp>A venue writes “Only guests arriving after 6 pm need to call the desk.” A short draft says “Call the desk on arrival.” Imagine a guest at 5 pm. The original requires no call. The draft does.\u003c/p>\n\u003csection data-check=\"0\">\u003c/section>\u003csection id=\"explorer\">\u003c/section>\u003cp>Try \u003cstrong>If you arrive after 6 pm, call the desk. Otherwise, no call is needed.\u003c/strong> Run the early, exact and late cases again. Keep the wording that preserves all three decisions.\u003c/p>\n\u003csection data-check=\"1\">\u003c/section>"},{"id":"exception","title":"Test a rule with a borrower","checks":[{"prompt":"Match each detail to the part of the club rule it preserves.","pairs":[["Borrowing a brush","Condition"],["Wash it","Action"],["Before you leave","Deadline"]],"hint":"Ask who, what and when.","why":"The condition selects the borrowers. Only they owe the action. The deadline tells them when it must be finished.","key":"practice-e1a7c8854991aa81"},{"prompt":"Six members brought their own brushes. Two others borrowed club brushes. How many extra people would the sign address if it required every member to wash a brush?","answer":6,"hint":"Compare everyone with just the borrowers.","why":"The original addresses 2 people and the revision addresses 8. Six additional people would be asked to act.","key":"practice-8a00badbb3131480"}],"experiments":[],"html":"\u003cp>An art club says “It is requested that in the event of borrowing a brush, members wash it before departure.” A member brings a personal brush and a second member borrows one. Ask each person to perform your draft literally.\u003c/p>\n\u003csection data-check=\"0\">\u003c/section>\u003cp>Try removing just the phrase about borrowing. Your notice may now send someone to wash a personal brush. A useful test includes one reader on each side of the condition. Keep the exact boundary if time or quantity is involved.\u003c/p>\n\u003csection data-check=\"1\">\u003c/section>\u003cp>Write a sign for the art club. Before you open the quiz, explain how each person knows what to do.\u003c/p>\n"}],"sources":"\u003cp>The \u003ca href=\"https://www.archives.gov/open/plain-writing/10-principles.html\" target=\"_blank\" rel=\"noopener noreferrer\">National Archives plain language checklist\u003c/a> offers additional ways to test the organization of your notice.\u003c/p>\n","visual":{"title":"Count who has to call","prompt":"Three guests arrive at 5, 6 and 7 pm. The first has arrived. How many unnecessary calls will there be when the second arrives? What about the third?","control":"Guests counted","goal":"Find the earliest point at which changing the sign has produced two extra calls.","hint":"Draw one mark per phone call. Exactly 6 pm is still on time.","frames":[{"label":"5 pm","hit":false,"bars":[["Only after 6",0],["Everyone",1]],"reading":"One early arrival, one unnecessary call.","reason":"The new wording changes the action for the very first guest."},{"label":"5 and 6 pm","hit":true,"bars":[["Only after 6",0],["Everyone",2]],"reading":"Two arrivals, two unnecessary calls.","reason":"Exactly 6 pm still falls outside the original condition."},{"label":"5, 6 and 7 pm","hit":false,"bars":[["Only after 6",1],["Everyone",3]],"reading":"Three arrivals, two unnecessary calls.","reason":"The 7 pm guest calls either way. The extra work comes entirely from earlier arrivals."}]},"questions":[{"prompt":"A room closes to new arrivals after 4 pm. Of 3:30, 4:00, 4:01 and 4:30 pm, how many arrivals are too late?","answer":2,"hint":"Test the boundary separately.","why":"Exactly 4 pm is allowed. Only 4:01 and 4:30 are after the cutoff.","key":"07b81be698457374"},{"prompt":"“Only guests who need a chair should register.” Which edit preserves who registers?","choices":["Register to attend.","Register if you want a chair or a table.","If you need a chair, register. Otherwise skip registration."],"answer":"If you need a chair, register. Otherwise skip registration.","hint":"Invent one guest who will stand.","why":"The other versions change the set of people who register.","key":"db21a3a5dc169de3"},{"prompt":"Give two cases that expose the error in changing “Before Friday” to “By the end of Friday”.","hint":"Use one time both versions allow and one on the disputed day.","why":"Thursday noon qualifies for both. Friday noon qualifies only for the revision. Credit two cases with the comparison, including a case that exposes the change.","key":"cf42f4833f73c1a7"}],"cases":[{"prompt":"A bike shop sign says “If you are bringing a guest, arrive before 9 am. Everyone else should arrive at 9 am.” A proposed edit says “Everyone should arrive by 9 am.” Test a guest arriving at 9 and a solo rider arriving at 8:30, then offer a concise replacement.","criteria":["The revised wording permits both arrivals. The original asks the person bringing a guest to arrive earlier and the solo rider to arrive at 9.","Preserve both classes and the strict boundary, for example “Bringing a guest? Arrive before 9 am. Riding alone? Arrive at 9 am.”"],"repair":"Write a notice based on “Staff may enter from 8. Visitors enter after 8.” Test exactly 8.","check":"At 8, staff may enter but visitors must wait. A revision losing that distinction changes access.","key":"881491efd8caee99"},{"prompt":"A museum charges a workshop fee for everyone except members who registered in advance. A draft says “Members attend free.” Write a replacement, then test a walk-in member and a nonmember with a reservation.","criteria":["A correct draft preserves both requirements, for example “Pay the workshop fee unless you’re a member who registered in advance.”","Both specified visitors pay. An advance reservation alone is insufficient, and membership alone is insufficient."],"repair":"Now the museum changes the rule. Either membership or advance registration qualifies. Rewrite and test the same two visitors.","check":"Both now qualify. One safe version is “The workshop is free if you are a member or registered in advance. Everyone else pays the workshop fee.”","key":"4cb9208a1c371d03"}],"cards":[{"front":"How can you test an instruction with an exception?","back":"Try a reader on each side of the condition, then test the boundary.","key":"c786b08007bc71d9"},{"front":"What can a shorter notice accidentally change?","back":"Who acts, what they do, the deadline or an exception.","key":"8bf8cf333ee23a24"}],"workshop":"\u003ch1>Workshop · Catch a tiny edit with a big effect\u003c/h1>\n\u003cp>\u003cstrong>10 minutes.\u003c/strong> Reuse the reader-and-action test from \u003ca href=\"#main\" data-go=\"0\" data-tab=\"workshop\">your first workshop\u003c/a>. This time add a condition. Suppose a cafeteria offers a drink to anyone with a mug \u003cstrong>and\u003c/strong> a ticket. Changing “and” to “or” wrongly includes a mug holder without a ticket.\u003c/p>\n\u003cp>\u003cstrong>Build, 5 minutes.\u003c/strong> A studio lends brushes free to members who bring a deposit. Everyone else pays a rental fee. Write the sign from a blank page. Make a four-row table by crossing membership with having a deposit. In each row, record whether the person owes the fee.\u003c/p>\n\u003cblockquote>\n\u003cp>\u003cstrong>Hint.\u003c/strong> Start with someone who has exactly one of the two qualifications. Then try the other single qualification.\u003c/p>\n\u003c/blockquote>\n\u003cp>\u003cstrong>Break and repair, 5 minutes.\u003c/strong> Cross out one condition, locate the newly misdirected reader and restore the rule. Keep the final sign, your table and the smallest counterexample to your broken draft. Only the member with a deposit qualifies for free rental. Use a similar table to challenge your project sign.\u003c/p>\n","project":"\u003ch1>Project · The tool library\u003c/h1>\n\u003cp>Turn this desk memo into a sign of 35 words or fewer.\u003c/p>\n\u003cblockquote>\n\u003cp>All tools go to the side counter by 5 pm. If the tool is damaged, the borrower must also tell a staff member. The drop box is for books only.\u003c/p>\n\u003c/blockquote>\n\u003cp>Spend 10 minutes drafting, 5 testing an undamaged drill and a damaged saw, and 5 revising. Save both drafts and a note about one change.\u003c/p>\n\u003cp>Give one point each for the correct return location, deadline, conditional damage report and book-only restriction. Aim for 4/4 within the word limit. If you lose a point, use that case to revise and retest. Record your final sign and evidence below.\u003c/p>\n","exam":"\u003ch1>Test · Directions at a festival\u003c/h1>\n\u003cp>Work alone for six minutes. A host confirms that all performers collect a pass at the green tent before rehearsal. Only those carrying equipment must also sign the equipment log.\u003c/p>\n\u003col>\n\u003cli>Draft a two-sentence notice to performers.\u003c/li>\n\u003cli>Predict the actions of a singer with no equipment and a drummer carrying a drum.\u003c/li>\n\u003cli>A volunteer wants to add “by noon”. Explain what you would do with this suggestion.\u003c/li>\n\u003c/ol>\n\u003cp>Use four minutes after submission to compare and revise.\u003c/p>\n","key":"\u003ch2>Marking guide\u003c/h2>\n\u003cp>One possible notice is “Before rehearsal, collect your pass at the green tent. If you brought equipment, also sign the equipment log.”\u003c/p>\n\u003cul>\n\u003cli>Two points for the shared instruction including who, action, place and time. Give one if a single element is missing.\u003c/li>\n\u003cli>One point for limiting the log to those with equipment.\u003c/li>\n\u003cli>One point for testing both cases. Both get passes. Only the drummer signs the log.\u003c/li>\n\u003cli>One point for deferring the noon deadline until confirmed.\u003c/li>\n\u003c/ul>\n\u003cp>Aim for 4/5 with no false deadline or condition. If needed, rewrite for a new festival where only visiting performers sign the log, then check a local and a visitor.\u003c/p>\n"}]}]</script>
 <script type="module">
 export function grade(question, reply) {
   const s = reply.trim()
@@ -551,13 +753,13 @@ function chart(frame, range, axes) {
   const h = left === min && right === max ? 510 : 225
   const y = n => 25 + h * (1 - height(n))
   const grid = ticks(min, max).map(([b, label]) =>
-    `<line x1="65" y1="${y(b)}" x2="575" y2="${y(b)}" stroke="#ccdcd5"/>
+    `<line x1="65" y1="${y(b)}" x2="575" y2="${y(b)}" stroke="var(--rule)"/>
       <text x="55" y="${y(b) + 5}" text-anchor="end">${label}</text>`
   ).join("") + ticks(left, right).map(([a, label]) =>
     `<text x="${x(a)}" y="${h + 54}" text-anchor="middle">${label}</text>`
   ).join("")
   const layers = frame.series.map((s, i) => {
-    const color = i === 0 ? "#00634f" : "#473962"
+    const color = i === 0 ? "var(--accent)" : "var(--series)"
     if (s.type === "line") {
       return `<polyline fill="none" stroke="${color}" stroke-width="3" stroke-dasharray="${i ? "8 5" : "none"}"
          points="${s.points.map(([a, b]) => x(a) + "," + y(b)).join(" ")}"/>`
@@ -569,7 +771,7 @@ function chart(frame, range, axes) {
   const names = frame.series.map((s, i) => `<span class="series s${i}">${s.type === "line" ? (i ? "╍" : "━") : (i ? "■" : "●")} ${esc(s.name)}</span>`)
   return `<p class="axis">${esc(axes[1])}</p>
     <svg viewBox="0 0 620 ${h + 68}" role="img" aria-label="${esc(axes[1])} by ${esc(axes[0])}. Values follow in the data table.">
-      ${grid}<line x1="65" y1="${y(0)}" x2="575" y2="${y(0)}" stroke="#50917d"/>${layers}
+      ${grid}<line x1="65" y1="${y(0)}" x2="575" y2="${y(0)}" stroke="var(--axis)"/>${layers}
     </svg>
     <p class="axis centered">${esc(axes[0])}</p><div class="legend">${names.join("")}</div>
     <details><summary>See the values</summary><table><thead><tr><th>Series</th><th>${esc(axes[0])}</th><th>${esc(axes[1])}</th></tr></thead>
@@ -814,7 +1016,7 @@ function lessonBody() {
     <button class="text" id="coach">Prepare a tutor prompt</button></details>`
   const prev = i ? `<button data-page="${i - 1}" aria-label="Previous lesson">← Back</button>` : ""
   return `<div class="lessonHeading">
-    <span class="eyebrow">Lesson ${i + 1} of ${unit.pages.length}</span>
+    <span class="eyebrow">Unit ${units.indexOf(unit) + 1} <span aria-hidden="true">/</span> Lesson ${i + 1} of ${unit.pages.length}</span>
     <button class="text" id="outline">Find a lesson</button></div>
     <nav aria-label="Lesson progress" id="steps">${stepMeter()}</nav>
     <h1>${esc(page.title)}</h1>${i ? "" : notebook}
@@ -967,35 +1169,112 @@ function mountCheck(host, q) {
   draw()
 }
 
+export function coursePlace(course, state) {
+  const index = course.units.findIndex(u => u.id === state.current)
+  if (index < 0) return ""
+  const u = course.units[index]
+  const activity = { guide:"Course guide", quiz:"Quiz", workshop:"Workshop", project:"Project", exam:"Test", finish:"Check progress" }
+  const label = Object.hasOwn(activity, state.view) && activity[state.view]
+  if (label) return state.view === "guide" ? label : `Unit ${index + 1} · ${label}`
+  const page = u.pages?.find(p => p.id === state.logs["unit-" + u.id]?.lessonId) ?? u.pages?.[0]
+  return page ? `Unit ${index + 1}, lesson ${u.pages.indexOf(page) + 1} · ${page.title}` : `Unit ${index + 1} · ${u.title}`
+}
+
+function courseRecord(course) {
+  const key = "course-builder.1." + course.id
+  const record = { course, key, state:{ version:1, course:course.id, logs:{}, reviews:{} } }
+  try {
+    const saved = localStorage.getItem(key)
+    if (saved) record.state = restore(course, saved)
+  } catch { record.blocked = true }
+  return record
+}
+
+function bookCover(index) {
+  const curves = Array.from({ length:34 }, (_, i) => {
+    return `<path d="M10 ${129 + 3*i} C58 ${135 + 2*i} 61 ${28 + 5*i} 111 ${57 + 2*i} S161 ${87 + i} 185 ${42 + i}"/>`
+  })
+  return `<svg class="cover" viewBox="0 0 168 224" fill="none" aria-hidden="true">
+    <path fill="var(--cloth)" d="M0 0H168V224H0Z"/>
+    <g stroke="var(--thread)" stroke-width=".8">${curves.join("")}</g>
+    <circle cx="51" cy="53" r="17" fill="var(--foil)"/>
+    <path stroke="var(--cloth)" fill="var(--cloth)" d="M0 0H13V224H0Z"/>
+    <path stroke="var(--thread)" opacity=".4" d="M1 0V224M15 0V224M122 177H151"/>
+    <path stroke="var(--binding)" stroke-width="3" d="M12 0V224"/>
+    <text x="151" y="204" font-size="19" text-anchor="end" fill="var(--foil)">${String(index + 1).padStart(2,"0")}</text>
+  </svg>`
+}
+
+function courseList(records) {
+  return `<h1>My courses</h1><ul class="books">${records.map(({course,state}, i) => {
+    const place = coursePlace(course, state)
+    return `<li><a href="#course/${course.id}" aria-labelledby="book-${i} action-${i}">
+      ${bookCover(i)}
+      <div class="bookTitle">
+        <h2 id="book-${i}">${esc(course.title)}</h2>
+        <p class="pace">${esc(course.pace)}</p>
+      </div>
+      <p class="synopsis">${esc(course.goal)}</p>
+      <div class="resume">
+        <span class="primary" id="action-${i}">${place ? "Continue" : "Start course"} <span aria-hidden="true">→</span></span>
+        ${place ? `<span class="place">${esc(place)}</span>` : ""}
+      </div>
+    </a></li>`
+  }).join("")}</ul>`
+}
+
+function setTheme(mode) {
+  const dark = mode !== "light"
+  document.documentElement.dataset.theme = dark ? "dark" : "light"
+  const label = dark ? "Light mode" : "Dark mode"
+  $("theme").querySelector("span").textContent = label
+  $("theme").setAttribute("aria-label", "Switch to " + label.toLowerCase())
+  $("theme").title = $("theme").getAttribute("aria-label")
+}
+
 const $ = id => document.getElementById(id)
 const esc = s => String(s ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;")
   .replaceAll(">", "&gt;").replaceAll('"', "&quot;")
-const course = JSON.parse($("course").textContent)
-const units = course.units
-const storageKey = "course-builder.1." + course.id
-let state = { version: 1, course: course.id, logs: {}, reviews: {} }
-let blocked = false
+const records = JSON.parse($("course").textContent).map(courseRecord)
+let record, course, units, state
 let cardsOnly = false
 let unit, log, view, questionIndex
-$("title").textContent = course.title
-$("pace").textContent = course.pace
+setTheme(document.documentElement.dataset.theme)
+
+function route() {
+  $("panel").close()
+  document.body.classList.remove("expanded")
+  $("menu").setAttribute("aria-expanded", "false")
+  $("warning").hidden = true
+  record = records.find(r => location.hash === "#course/" + r.course.id)
+  document.body.classList.toggle("library", !record)
+  lessonIndex = undefined
+  cardsOnly = false
+  activeCase = null
+  if (record) {
+    course = record.course
+    units = course.units
+    state = record.state
+    $("title").textContent = course.title
+    if (record.blocked) warn("Saved data is unavailable. Export a progress backup before closing. Your old data has been left in place.")
+    openUnit(units.findIndex(u => u.id === state.current), true)
+  } else {
+    document.title = "Courses · Study"
+    $("main").innerHTML = courseList(records)
+    $("contents").replaceChildren()
+    if (records.some(r => r.blocked)) warn("Some progress could not be loaded. Existing data has been left in place.")
+  }
+}
 
 function warn(message) {
   $("warning").hidden = false
   $("warning").textContent = message
 }
-try {
-  const saved = localStorage.getItem(storageKey)
-  if (saved) state = restore(course, saved)
-} catch {
-  blocked = true
-  warn("Saved data is unavailable. Export a progress backup before closing. Your old data has been left in place.")
-}
 function save() {
-  if (blocked) return
-  try { localStorage.setItem(storageKey, JSON.stringify(state)) }
+  if (record.blocked) return
+  try { localStorage.setItem(record.key, JSON.stringify(state)) }
   catch {
-    blocked = true
+    record.blocked = true
     warn("Browser storage is full or disabled. Export your progress before closing.")
   }
 }
@@ -1021,16 +1300,20 @@ function nav() {
       <div>${esc(u.title)}${u.pages ? `<small>${pagesDone} / ${u.pages.length} lessons</small>` : ""}</div></button>
       ${current && u.pages ? lessonList(u, record) : ""}`
   })
-  $("meter").innerHTML = `<progress aria-label="Units completed" value="${count}" max="${units.length}"></progress>
-    <span>${count} of ${units.length} units complete</span>
-    ${lessons ? `<div>${practised} of ${lessons} lessons practised</div>` : ""}
-    ${units.some(u => u.cases) ? `<div>${revisited} of ${units.filter(u => u.cases).length} later cases checked</div>` : ""}`
+  const progress = lessons ? `${practised} of ${lessons} lessons practised` : `${count} of ${units.length} units complete`
+  const details = $("meter").querySelector("details")?.open
+  const later = units.filter(u => u.cases).length
+  $("meter").innerHTML = `<progress aria-label="${progress}" value="${lessons ? practised : count}" max="${lessons || units.length}"></progress>
+    ${lessons || later ? `<details ${details ? "open" : ""}><summary>${progress}</summary>
+      ${lessons ? `<div>${count} of ${units.length} units complete</div>` : ""}
+      ${later ? `<div>${revisited} of ${later} later cases checked</div>` : ""}
+    </details>` : progress}`
   const top = $("contents").scrollTop
   $("contents").innerHTML = `<button data-tab="guide" ${view === "guide" ? 'aria-current="page"' : ""}>Course guide</button>` + links.join("")
   $("contents").scrollTop = top
   const now = Date.now()
-  $("review").textContent = "Review · " + (reviewQueue(course, state, now).length + dueCases(course, state, now).length)
-  $("location").textContent = view === "guide" ? course.title : view === "review" ? "Spaced review" : unit.section
+  const due = reviewQueue(course, state, now).length + dueCases(course, state, now).length
+  $("review").textContent = due ? `Review (${due})` : "Review"
   const title = view === "lesson" ? currentLesson()?.title ?? unit.title : unit.title
   document.title = (view === "guide" ? "Guide" : view === "review" ? "Review" : title) + " | " + course.title
 }
@@ -1196,7 +1479,7 @@ function show(tab = view, focus = true) {
       <h2>Course outline</h2>${units.map((u, i) => `<p><button class="text" data-go="${i}">${i + 1}. ${esc(u.title)}</button><br>${esc(u.opening)}</p>`).join("")}`,
   }
   const text = ["guide", "review"].includes(view) ? "" : view === "lesson" && unit.pages
-    ? `<p class="unitLine">Unit ${units.indexOf(unit) + 1} · ${esc(unit.title)}</p>${tabs()}`
+    ? tabs()
     : `<h1>${esc(unit.title)}</h1>${tabs()}`
   $("main").innerHTML = text + body[view]()
   if (view === "lesson" && unit.pages) startLesson()
@@ -1278,11 +1561,13 @@ function exportProgress() {
 }
 async function readBackup(file) {
   if (!file) return
+  const destination = record
   try {
     const next = restore(course, await file.text())
+    if (destination !== record) return
     if (!confirm("Replace this browser’s current progress with the backup? Export first to keep both.")) return
-    state = next
-    blocked = false
+    state = record.state = next
+    record.blocked = false
     $("warning").hidden = true
     $("panel").close()
     openUnit(units.findIndex(u => u.id === state.current), true)
@@ -1292,6 +1577,7 @@ async function readBackup(file) {
 }
 
 document.addEventListener("input", ({ target }) => {
+  if (!record) return
   const q = unit.questions[questionIndex]
   if (target.dataset.case) activeCase.a[target.dataset.case] = target.value
   else if (target.hasAttribute("data-memo")) log.drafts["notes-" + log.lessonId] = target.value
@@ -1334,9 +1620,28 @@ document.addEventListener("submit", event => {
   }
 })
 document.addEventListener("click", async event => {
-  if (event.target.closest('a[href="#lab"]')) $("lab").open = true
+  if (event.target.closest(".skip")) {
+    event.preventDefault()
+    $("main").focus()
+    return
+  }
+  if (event.target.closest('a[href="#lab"]')) {
+    event.preventDefault()
+    $("lab").open = true
+    $("lab").querySelector("summary").focus()
+    $("lab").scrollIntoView({block:"nearest"})
+    return
+  }
   const button = event.target.closest("button, a[data-go]")
   if (!button) return
+  if (button.id === "theme") {
+    const theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark"
+    setTheme(theme)
+    try { localStorage.setItem("course-builder.theme", theme) }
+    catch { warn("Theme changed for this visit. This browser could not save your preference.") }
+    return
+  }
+  if (!record) return
   if (button.tagName === "A") event.preventDefault()
   const { go, tab, question, grade: mark, recall, card, page } = button.dataset
   const q = unit.questions[questionIndex]
@@ -1412,9 +1717,29 @@ document.addEventListener("click", async event => {
   }
 })
 document.addEventListener("keydown", event => {
-  if (event.key === "Escape" && document.body.classList.contains("expanded")) $("menu").click()
+  if (event.key === "Escape" && document.body.classList.contains("expanded")) {
+    $("menu").click()
+    $("menu").focus()
+  }
 })
-openUnit(units.findIndex(u => u.id === state.current), true)
+window.addEventListener("hashchange", () => {
+  route()
+  $("main").focus({preventScroll:true})
+  window.scrollTo(0, 0)
+})
+window.addEventListener("storage", e => {
+  if (e.key === "course-builder.theme") setTheme(e.newValue)
+  const index = records.findIndex(r => r.key === e.key)
+  if (index < 0 || records[index].blocked) return
+  if (records[index] === record) {
+    record.blocked = true
+    warn("Progress changed in another tab. Saving here is paused. Export any work you want to keep before reloading.")
+  } else {
+    records[index] = courseRecord(records[index].course)
+    if (!record) $("main").innerHTML = courseList(records)
+  }
+})
+route()
 
 </script>
 </body>

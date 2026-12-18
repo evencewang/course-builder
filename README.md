@@ -4,7 +4,9 @@ Build a personal course around something you want to **do**. An AI skill turns a
 
 [Try the four-lesson writing course](example/study.html) · [See the source](example/course.json) · [Authoring guide](references/format.md)
 
-On GitHub, download the HTML file with **Download raw file**, then open the saved copy in a current browser. The reader needs no installation, API key or server. Start by editing a museum sign. Try matching the details to their jobs, then move the slider in the second unit and see who would make an unnecessary call. Use **Study tools → Design another course** to prepare a brief.
+On GitHub, download the HTML file with **Download raw file**, then open the saved copy in a current browser. The reader needs no installation, API key or server. Choose **Writing clear instructions** in **My courses** and start by editing a museum sign. Match the details to their jobs, then move the slider in the second unit to see who would make an unnecessary call. Use **Study tools → Design another course** to prepare a brief.
+
+The library and lessons open in dark mode. Use the sun or moon in the top bar to switch at any time. The reader remembers this choice across the courses in your library. Use **Courses** to return to the list, where **Continue** shows your last lesson or activity. A course link such as `study.html#course/clear-instructions` goes straight to that course.
 
 ## Build your own course
 
@@ -44,7 +46,20 @@ The build updates two files in the course directory.
 | `study.html` | Read lessons, adjust charts, attempt quizzes, submit tests, save project evidence and schedule reviews |
 | `review.txt` | Import the same recall prompts into [Anki Desktop](https://apps.ankiweb.net/) if you prefer its scheduler |
 
+## Put several courses in one library
+
+Pass each additional course folder explicitly. For example, from the framework folder, build a library of field notes and the writing course.
+
+```sh
+node build.mjs ../field-notes --include example
+node build.mjs ../field-notes --include example --check
+```
+
+The first folder receives both files. The HTML contains **all** selected courses, including their answer keys. Share it only with people who may see every included course. The review deck covers the first course. Build another course on its own to get its deck. Use a unique, stable ID for each course so answers, notes and reviews stay separate. Repeat the same `--include` arguments when rebuilding.
+
 Keep the source files for future revisions. Change the input files and rebuild. Editing the generated page directly makes the next build overwrite that work.
+
+The [product brief](PRODUCT.md) and [design guide](DESIGN.md) describe the library, reading column and interactive exercises in both themes.
 
 ## Pick a depth
 

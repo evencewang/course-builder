@@ -72,7 +72,7 @@ function lessonBody() {
     <button class="text" id="coach">Prepare a tutor prompt</button></details>`
   const prev = i ? `<button data-page="${i - 1}" aria-label="Previous lesson">← Back</button>` : ""
   return `<div class="lessonHeading">
-    <span class="eyebrow">Lesson ${i + 1} of ${unit.pages.length}</span>
+    <span class="eyebrow">Unit ${units.indexOf(unit) + 1} <span aria-hidden="true">/</span> Lesson ${i + 1} of ${unit.pages.length}</span>
     <button class="text" id="outline">Find a lesson</button></div>
     <nav aria-label="Lesson progress" id="steps">${stepMeter()}</nav>
     <h1>${esc(page.title)}</h1>${i ? "" : notebook}

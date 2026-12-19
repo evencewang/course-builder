@@ -252,8 +252,11 @@ export function readCourse(directory) {
     catch (error) { throw new Error(error.message.startsWith(file + " ") ? error.message : file + " " + error.message) }
   }
 
-  const { id: slug, title, goal, pace, guide, units } = json("course.json")
+  const { id: slug, title, goal, pace, guide, units, syncOrigin } = json("course.json")
   requireValue(id(slug) && [title, goal, pace].every(text), "Set a lowercase course id, title, goal and pace")
+  requireValue(syncOrigin === undefined || (text(syncOrigin) && syncOrigin.startsWith("https://")
+    && URL.canParse(syncOrigin) && new URL(syncOrigin).origin === syncOrigin),
+    "Use the exact HTTPS origin for syncOrigin, without a path or trailing slash")
   requireValue(Array.isArray(units) && units.length, "Include at least one unit")
   const seen = new Set()
   const lessons = units.map((unit, i) => {
@@ -277,7 +280,7 @@ export function readCourse(directory) {
   for (const { unit, anchor, href } of links) {
     requireValue(lessons[unit].pages?.some(p => p.id === anchor), "Unknown lesson link " + href)
   }
-  return { id: slug, title, goal, pace, guide: overview, units: lessons }
+  return { id: slug, title, goal, pace, guide: overview, units: lessons, syncOrigin }
 }
 
 export function compile(directory, include = []) {
@@ -285,13 +288,16 @@ export function compile(directory, include = []) {
   requireValue(new Set(courses.map(c => c.id)).size === courses.length, "Use a unique course id for each course in the library")
   const [course] = courses
   const asset = name => readFileSync(new URL("./reader/" + name, import.meta.url), "utf8")
+  const sync = courses.some(c => c.syncOrigin)
   const parts = {
+    CONNECT: sync ? "connect-src 'self'; " : "",
     STYLE: asset("style.css"),
     DATA: JSON.stringify(courses).replaceAll("<", "\\u003c"),
-    LOGIC: ["logic", "explorer", "cases", "lessons", "library"].map(name => asset(name + ".js")).join("\n"),
+    LOGIC: ["logic", "explorer", "cases", "lessons", "library", ...(sync ? ["sync"] : [])]
+      .map(name => asset(name + ".js")).join("\n"),
     APP: asset("app.js"),
   }
-  const html = asset("index.html").replace(/<!--(STYLE|DATA|LOGIC|APP)-->/g, (_, key) => parts[key])
+  const html = asset("index.html").replace(/<!--(CONNECT|STYLE|DATA|LOGIC|APP)-->/g, (_, key) => parts[key])
   const deck = ["#separator:Tab", "#html:false", "#tags column:3"]
   for (const unit of course.units) {
     for (const { front, back } of unit.cards) {

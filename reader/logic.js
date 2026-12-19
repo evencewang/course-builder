@@ -122,6 +122,9 @@ export function restore(course, raw) {
     if (!valid) throw new Error("This backup is damaged or has an unexpected format.")
   }
   check(object(data.logs) && object(data.reviews))
+  check(data.current === undefined || typeof data.current === "string")
+  check(data.view === undefined || typeof data.view === "string")
+  check(data.questionIndex === undefined || (Number.isSafeInteger(data.questionIndex) && data.questionIndex >= 0))
   for (const log of Object.values(data.logs)) {
     check(object(log) && object(log.answers) && object(log.drafts) && object(log.hints))
     check([undefined, "", "steps", "choice", "recall", "translation"].includes(log.barrier))

@@ -2,6 +2,7 @@ const $ = id => document.getElementById(id)
 const esc = s => String(s ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;")
   .replaceAll(">", "&gt;").replaceAll('"', "&quot;")
 const records = JSON.parse($("course").textContent).map(courseRecord)
+const hosted = records.some(r => r.sync)
 let record, course, units, state
 let cardsOnly = false
 let unit, log, view, questionIndex
@@ -30,19 +31,46 @@ function route() {
     $("contents").replaceChildren()
     if (records.some(r => r.blocked)) warn("Some progress could not be loaded. Existing data has been left in place.")
   }
+  if (hosted) showSync()
 }
 
 function warn(message) {
   $("warning").hidden = false
   $("warning").textContent = message
 }
-function save() {
-  if (record.blocked) return
-  try { localStorage.setItem(record.key, JSON.stringify(state)) }
-  catch {
-    record.blocked = true
+function storeProgress(r, next = r.state) {
+  if (r.blocked) return false
+  try {
+    if (localStorage.getItem(r.key) !== r.raw) {
+      r.blocked = true
+      warn("Another tab changed your progress. Export any edits here before reloading.")
+      return false
+    }
+    const s = r.sync
+    const raw = JSON.stringify(s?.owner
+      ? {...next, _sync:{owner:s.owner, revision:s.revision, dirty:s.dirty}} : next)
+    localStorage.setItem(r.key, raw)
+    r.raw = raw
+    r.state = next
+    return true
+  } catch {
+    r.blocked = true
     warn("Browser storage is full or disabled. Export your progress before closing.")
+    return false
   }
+}
+function save() {
+  const r = record
+  if (r.sync) {
+    r.sync.dirty = true
+    r.sync.observing = false
+  }
+  const saved = storeProgress(r)
+  if (!r.sync) return
+  showSync()
+  if (!saved) return
+  clearTimeout(r.sync.timer)
+  r.sync.timer = setTimeout(() => syncProgress(r, false), 450)
 }
 function unitLog(u) {
   return state.logs["unit-" + u.id] ??= { answers: {}, drafts: {}, hints: {} }
@@ -231,7 +259,7 @@ function review() {
     <button data-recall="yes" data-card="${card.key}" class="primary">I recalled it</button></div></details>
     ${next("lesson", "Return to lesson")}`
 }
-function show(tab = view, focus = true) {
+function show(tab = view, focus = true, resume = false) {
   view = tab
   activeCase = null
   const body = {
@@ -252,7 +280,7 @@ function show(tab = view, focus = true) {
   if (view === "lesson" && unit.visual && $("explorer")) mountExplorer(unit.visual)
   if (view !== "review") Object.assign(state, { current: unit.id, view, questionIndex })
   nav()
-  save()
+  if (!resume || !record.sync) save()
   if (focus) {
     $("main").focus({ preventScroll: true })
     window.scrollTo(0, 0)
@@ -270,7 +298,7 @@ function openUnit(index, resume = false, tab = "lesson", lessonId) {
   if (unit.workshop) available.push("workshop")
   if (unit.exam) available.push("exam")
   if (unit.project) available.push("project")
-  show(resume && available.includes(state.view) ? state.view : tab, !resume)
+  show(resume && available.includes(state.view) ? state.view : tab, !resume, resume)
 }
 function modal(title, html) {
   $("panelTitle").textContent = title
@@ -278,7 +306,7 @@ function modal(title, html) {
   if (!$("panel").open) $("panel").showModal()
 }
 function promptBox(title, prompt) {
-  modal(title, `<p>Review the text and remove anything private. Paste it into your chosen AI tutor. This page sends nothing.</p>
+  modal(title, `<p>Review the text and remove anything private. Paste it into your chosen AI tutor. Study never contacts a tutor for you.</p>
     <label for="prompt">Editable prompt</label><textarea id="prompt" rows="11"></textarea>
     <button class="primary" id="copy">Copy prompt</button><p role="status" id="copyStatus"></p>`)
   $("prompt").value = prompt
@@ -297,7 +325,8 @@ function coach() {
 }
 function tools() {
   modal("Study tools", `<h3>Progress backup</h3>
-    <p>This browser stores notes, answers and reviews locally. Changing files or browsers can lose them. Keep a private backup.</p>
+    ${record.sync ? syncTools(record) :
+      "<p>This browser stores notes, answers and reviews locally. Changing files or browsers can lose them. Keep a private backup.</p>"}
     <div class="actions"><button id="download">Export progress</button><button id="restore">Restore backup</button></div>
     <input hidden id="import" type="file" accept=".json,application/json"><p id="status" role="status"></p>
     <h3>Study with AI</h3>
@@ -318,10 +347,10 @@ function brief() {
       <option>Analyze difficult cases and critique work</option><option>Investigate an open question</option></select>
     <button class="primary">Prepare course brief</button></form>`)
 }
-function exportProgress() {
+function exportProgress(data = state, name = course.id) {
   const a = document.createElement("a")
-  a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: "application/json" }))
-  a.download = course.id + ".progress.json"
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }))
+  a.download = name + ".progress.json"
   a.click()
   setTimeout(() => URL.revokeObjectURL(a.href), 2000)
 }
@@ -330,13 +359,20 @@ async function readBackup(file) {
   const destination = record
   try {
     const next = restore(course, await file.text())
+    delete next._sync
     if (destination !== record) return
-    if (!confirm("Replace this browser’s current progress with the backup? Export first to keep both.")) return
+    if (!confirm(record.sync
+      ? "Restore this backup on this device and sync it to your other devices? Export first to keep both."
+      : "Replace this browser’s current progress with the backup? Export first to keep both.")) return
+    if (record.blocked) {
+      record.raw = localStorage.getItem(record.key)
+      record.blocked = false
+    }
     state = record.state = next
-    record.blocked = false
     $("warning").hidden = true
     $("panel").close()
     openUnit(units.findIndex(u => u.id === state.current), true)
+    if (record.sync) save()
   } catch (error) {
     if ($("status")) $("status").textContent = error.message
   }
@@ -400,6 +436,7 @@ document.addEventListener("click", async event => {
   }
   const button = event.target.closest("button, a[data-go]")
   if (!button) return
+  if (button.dataset.sync) return syncButton(button)
   if (button.id === "theme") {
     const theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark"
     setTheme(theme)
@@ -496,13 +533,24 @@ window.addEventListener("hashchange", () => {
 window.addEventListener("storage", e => {
   if (e.key === "course-builder.theme") setTheme(e.newValue)
   const index = records.findIndex(r => r.key === e.key)
-  if (index < 0 || records[index].blocked) return
-  if (records[index] === record) {
-    record.blocked = true
+  if (index < 0 || records[index].blocked || e.newValue === records[index].raw) return
+  const old = records[index]
+  old.blocked = true
+  const next = courseRecord(old.course)
+  // A passive tab must never race the tab that is still typing.
+  if (next.sync) {
+    next.sync.checked = true
+    next.sync.observing = next.sync.dirty
+  }
+  if (old === record && (!old.sync || !next.sync || next.sync.dirty ||
+      (old.sync.dirty && JSON.stringify(old.state) !== JSON.stringify(next.state)))) {
     warn("Progress changed in another tab. Saving here is paused. Export any work you want to keep before reloading.")
   } else {
-    records[index] = courseRecord(records[index].course)
+    records[index] = next
+    if (old === record) route()
     if (!record) $("main").innerHTML = courseList(records)
   }
+  if (hosted) showSync()
 })
 route()
+if (hosted) watchProgress()

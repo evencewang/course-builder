@@ -90,7 +90,9 @@ Worked examples and delayed practice draw on the [IES study guide](https://ies.e
 
 The reader prepares editable prompts for a tutor you choose. It does not contact a model. In a coding course, an optional [marimo](https://docs.marimo.io/guides/editor_features/ai_completion/) notebook can provide a live experiment and in-editor AI. [Integration notes](references/integrations.md) cover provider choice, notebook rules, costs and Anki imports. Hosted assistants may receive what you share.
 
-Use **Study tools → Export progress** regularly. The file contains your work. Opening a different copy, clearing browser data or using private mode can make local records unavailable. Browser behavior for [storage on local files](https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage) varies. A restore replaces the current record after confirmation. Share a generated course without your backups.
+Progress stays in your browser by default. On a private website, an author with a compatible server can enable [sync across devices](references/integrations.md#private-progress-sync) for each course. The downloaded reader always works locally.
+
+Use **Study tools → Export progress** regularly. The file contains your work. Opening a different copy, clearing browser data or using private mode can make local records unavailable. Browser behavior for [storage on local files](https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage) varies. A restore replaces the current record after confirmation and syncs that replacement when enabled. Share a generated course without your backups.
 
 This is a self-study tool. Answer keys are embedded so you can study offline. An instructor who needs secure assessment should use a supervised system. Confirm external links, numerical answers and source claims before relying on an AI-authored course. Only run notebooks and commands you have reviewed.
 

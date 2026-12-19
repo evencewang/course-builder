@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; <!--CONNECT-->img-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="dark light">
 <title>Courses · Study</title>
 <script>
@@ -44,8 +44,9 @@
   </aside>
   <div id="desk">
     <p id="warning" class="alert" role="alert" hidden></p>
+    <div id="syncAlert" class="alert" role="status" hidden></div>
     <main id="main" tabindex="-1"></main>
-    <footer>Progress stays in this browser. <a href="https://polyformproject.org/licenses/noncommercial/1.0.0.txt" target="_blank" rel="noopener noreferrer">Reader license</a></footer>
+    <footer><span id="saved">Progress stays in this browser.</span> <a href="https://polyformproject.org/licenses/noncommercial/1.0.0.txt" target="_blank" rel="noopener noreferrer">Reader license</a></footer>
   </div>
 </div>
 <dialog id="panel" aria-labelledby="panelTitle">

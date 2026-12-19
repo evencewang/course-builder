@@ -13,8 +13,11 @@ function courseRecord(course) {
   const key = "course-builder.1." + course.id
   const record = { course, key, state:{ version:1, course:course.id, logs:{}, reviews:{} } }
   try {
-    const saved = localStorage.getItem(key)
-    if (saved) record.state = restore(course, saved)
+    record.raw = localStorage.getItem(key)
+    if (record.raw) record.state = restore(course, record.raw)
+    if (course.syncOrigin && location.protocol === "https:" && location.origin === course.syncOrigin)
+      record.sync = startSync(course, record.state)
+    delete record.state._sync
   } catch { record.blocked = true }
   return record
 }

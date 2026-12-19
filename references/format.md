@@ -8,6 +8,8 @@ Create `course.json`. Each unit groups the lessons leading to one assessed skill
 
 The library shows the course `title`, `pace` and `goal`. Use a short, concrete goal that names what the learner will do. The course link ends in `#course/ID`. Changing an ID breaks old bookmarks and starts a new progress record. See the [design guide](../DESIGN.md) for rules on reading length, figures and visual feedback.
 
+Leave `syncOrigin` out for a local course. On an authenticated site with [private progress sync](integrations.md#private-progress-sync), set it to the exact HTTPS origin for that course, for example `"https://learn.example.org"`. Omit the trailing slash.
+
 ```json
 {
   "id": "field-notes",

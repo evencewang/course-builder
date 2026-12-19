@@ -2,7 +2,17 @@
 
 ## AI tutor
 
-The standalone reader assembles an editable prompt from the current task and learner input. Review and paste it into the learner's chosen assistant. There is no network client, account or API key in the reader. A file-capable agent with the course-builder skill can also use the course sources and a progress export the learner intentionally shares. Do not read answer keys while leading an independent attempt.
+The standalone reader assembles an editable prompt from the current task and learner input. Review and paste it into the learner's chosen assistant. The reader never contacts a model or stores API keys. A file-capable agent with the course-builder skill can also use the course sources and a progress export the learner intentionally shares. Do not read answer keys while leading an independent attempt.
+
+## Private progress sync
+
+The default build omits the network client. An author can supply a private server and set `syncOrigin` in each opted-in course. The client only runs at that exact HTTPS origin. It uses the browser session and the same site's `/api/progress/<course-id>`. Protect the page and API with sign-in. Use a personal browser profile because it retains a local copy after sign-out.
+
+- GET returns `{"owner":"opaque-user-and-course-id","revision":0,"state":null}` before the first save. Later reads return the current positive integer revision and the full progress export as `state`.
+- PUT accepts the same three fields, with the last known revision and proposed progress. Verify the signed identity, request origin, JSON type, size, course, owner and progress shape. Write only if the stored revision still matches, in one transaction. Return the same `owner` and the incremented `revision` as JSON. Return 409 for a stale revision. The client then fetches both versions for comparison.
+- Derive ownership from the authenticated account. Keep previous versions recoverable. Disable response caching, cross-origin access and logging of learner work or session credentials. The API never receives local files, theme preferences or AI prompts.
+
+Open the original browser first after enabling sync. The reader recognizes previous work and skips empty first-page visits. Wait for **Synced across devices** before switching. If both copies changed, use **Compare copies**. After choosing, **Export last replaced copy** retrieves the other version in that browser until you resolve another conflict. Anki schedules remain separate.
 
 ## Review cards
 

@@ -31,6 +31,19 @@ test("the example is current and the Anki export contains a tagged line per card
   assert.equal(units[1].visual.frames.length,3)
 })
 
+test("only explicit HTTPS sync builds include the network client", t => {
+  const {dir,write,manifest} = fixture(t)
+  assert.doesNotMatch(compile(dir)["study.html"], /fetch\(|connect-src/)
+  for (const origin of ["http://example.org","https://user@example.org","https://example.org/","null",false]) {
+    write("course.json",{...manifest, syncOrigin:origin})
+    assert.throws(() => compile(dir), /syncOrigin/)
+  }
+  write("course.json",{...manifest, syncOrigin:"https://example.org"})
+  const html = compile(dir)["study.html"]
+  assert.match(html,/connect-src 'self';/)
+  assert.match(html,/fetch\("\/api\/progress\//)
+})
+
 test("lesson content, checks, visual controls and optional sources remain separate", t => {
   const {dir,write,quiz} = fixture(t)
   const q = quiz.questions[0]
